@@ -1,0 +1,11 @@
+# Exclude environment/session artifacts and private workspace diagnostics from deployments.
+.env*
+!.env.example
+.vercel/
+.manus-logs/
+.research/
+TODO.md
+plan.md
+apps-script/
+*.bak
+.manus-starter-init.json

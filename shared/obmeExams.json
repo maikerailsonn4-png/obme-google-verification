@@ -1,0 +1,682 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "title": "Olimpíada Brasileira de Matemática e Exatas - Nível 1 - 6º e 7º anos",
+      "questions": [
+        {
+          "number": 1,
+          "prompt": "Durante uma pesquisa microbiológica, um biólogo responsável por analisar o crescimento de uma colônia de bactérias registrou, ao final de determinados intervalos de observação, valores que seguiam um padrão matemático de crescimento. Ao organizar seus registros, percebeu que a quantidade de bactérias obedecia a uma sequência numérica específica, na qual cada termo era obtido a partir de uma regularidade presente nos números anteriores. Os primeiros registros foram: 2, 5, 11, 23, 47, ... Considerando o padrão de formação dessa sequência, qual deverá ser o próximo número registrado pelo biólogo?",
+          "options": [
+            "91",
+            "95",
+            "93",
+            "97",
+            "99"
+          ]
+        },
+        {
+          "number": 2,
+          "prompt": "Na feira de ciências, uma equipe usou a relação 4x mais 6 igual a 30 para calcular quantos kits faria. Qual é o valor de x que resolve essa situação?",
+          "options": [
+            "4",
+            "7",
+            "5",
+            "6",
+            "8"
+          ]
+        },
+        {
+          "number": 3,
+          "prompt": "Um estudante está montando pacotinhos para um experimento e tem três caixas, cada uma com oito bolas. Além das caixas, ele tem mais cinco bolas soltas. Quantas bolas ele tem ao todo?",
+          "options": [
+            "29",
+            "21",
+            "24",
+            "32",
+            "35"
+          ]
+        },
+        {
+          "number": 4,
+          "prompt": "Um pedreiro precisa colocar uma moldura em uma placa quadrada que tem sete centímetros de lado. Para saber quanto de material vai precisar, ele quer o perímetro do quadrado. Qual é o perímetro total dessa placa?",
+          "options": [
+            "14 cm",
+            "21 cm",
+            "35 cm",
+            "28 cm",
+            "49 cm"
+          ]
+        },
+        {
+          "number": 5,
+          "prompt": "Numa oficina de ciências, uma professora prepara uma atividade de medidas para a feira e pede aos alunos para calcularem três quartos de vinte centímetros para determinar o comprimento de uma peça. Qual comprimento eles devem encontrar?",
+          "options": [
+            "10",
+            "12",
+            "16",
+            "18",
+            "15"
+          ]
+        },
+        {
+          "number": 6,
+          "prompt": "Ana tem o dobro da idade de Pedro. Juntos, eles têm 36 anos. Qual é a idade de Ana?",
+          "options": [
+            "12",
+            "18",
+            "24",
+            "26",
+            "30"
+          ]
+        },
+        {
+          "number": 7,
+          "prompt": "Durante uma atividade de matemática, um pesquisador observou uma sequência formada por cinco números inteiros consecutivos, cuja soma é 65. Qual é o número que fica bem no meio dessa sequência?",
+          "options": [
+            "11",
+            "13",
+            "12",
+            "14",
+            "15"
+          ]
+        },
+        {
+          "number": 8,
+          "prompt": "Uma viagem durou 2 horas e 35 minutos, mais 1 hora e 45 minutos. Quanto durou ao todo?",
+          "options": [
+            "4h20",
+            "3h50",
+            "4h10",
+            "4h30",
+            "4h40"
+          ]
+        },
+        {
+          "number": 9,
+          "prompt": "Considere os múltiplos de 4 no intervalo entre 20 e 40, incluindo os extremos. Quantos números aparecem?",
+          "options": [
+            "4",
+            "5",
+            "7",
+            "8",
+            "6"
+          ]
+        },
+        {
+          "number": 10,
+          "prompt": "Durante uma competição de raciocínio lógico, uma equipe de alunos analisou a sequência numérica 3, 7, 11, 15 e 19. Qual o próximo numero da sequência?",
+          "options": [
+            "21",
+            "22",
+            "23",
+            "24",
+            "25"
+          ]
+        },
+        {
+          "number": 11,
+          "prompt": "Durante uma atividade experimental, um grupo de estudantes recebeu uma mistura formada por areia, água e sal de cozinha. O objetivo era recuperar separadamente a areia e o sal. Para isso, os alunos precisariam utilizar métodos de separação adequados. Qual sequência de procedimentos permite atingir esse objetivo?",
+          "options": [
+            "Destilação e imantação.",
+            "Decantação e separação magnética.",
+            "Peneiração e centrifugação.",
+            "Filtração e evaporação da água.",
+            "Fusão e condensação."
+          ]
+        },
+        {
+          "number": 12,
+          "prompt": "Em um laboratório escolar, um estudante mediu a massa de um pequeno bloco metálico e encontrou 60 g. Em seguida, determinou seu volume, obtendo 30 cm³. Sabendo que a densidade é calculada pela razão entre massa e volume, qual é a densidade desse material?",
+          "options": [
+            "2,0 g/cm³",
+            "0,5 g/cm³.",
+            "1,0 g/cm³.",
+            "3,0 g/cm³.",
+            "4,0 g/cm³."
+          ]
+        },
+        {
+          "number": 13,
+          "prompt": "Uma família estendeu roupas molhadas em um varal durante uma tarde quente e com bastante vento. Algumas horas depois, percebeu que as roupas haviam secado mais rapidamente do que em um dia frio e sem vento. Esse fenômeno ocorre principalmente porque:",
+          "options": [
+            "A água das roupas sofre congelamento.",
+            "A temperatura e a circulação do ar favorecem a evaporação.",
+            "O vento transforma a água em uma nova substância.",
+            "O tecido absorve toda a água e a transforma em vapor por reação química.",
+            "A água passa diretamente do estado líquido para o sólido."
+          ]
+        },
+        {
+          "number": 14,
+          "prompt": "Em uma região litorânea, estruturas metálicas ficam frequentemente expostas à umidade e ao oxigênio do ar. Com o passar do tempo, algumas dessas estruturas apresentam uma camada avermelhada conhecida como ferrugem. A formação da ferrugem é considerada:",
+          "options": [
+            "Uma transformação física, pois o ferro apenas muda de formato.",
+            "Uma mudança de estado físico.",
+            "Um processo de dissolução do ferro na água.",
+            "Uma transformação reversível que não altera a composição do material.",
+            "Uma transformação química, pois há formação de novas substâncias."
+          ]
+        },
+        {
+          "number": 15,
+          "prompt": "Em um laboratório escolar, os estudantes utilizaram papel tornassol azul para investigar a natureza de uma solução desconhecida. Ao entrar em contato com a solução, o papel ficou vermelho. Esse resultado indica que a solução apresenta caráter:",
+          "options": [
+            "Básico.",
+            "Neutro.",
+            "Ácido.",
+            "Metálico.",
+            "Radioativo"
+          ]
+        },
+        {
+          "number": 16,
+          "prompt": "A Lua está alinhada entre a Terra e o Sol, com a face iluminada voltada para o lado oposto à Terra. Qual é a fase da Lua?",
+          "options": [
+            "Cheia",
+            "Nova",
+            "Quarto crescente",
+            "Quarto minguante",
+            "Eclipse lunar"
+          ]
+        },
+        {
+          "number": 17,
+          "prompt": "Uma temperatura de 27 °C corresponde a quantos kelvins? (TK = TC + 273)",
+          "options": [
+            "246 K",
+            "273 K",
+            "327 K",
+            "300 K",
+            "373 K"
+          ]
+        },
+        {
+          "number": 18,
+          "prompt": "Um trem se move a 20 m/s em linha reta e com velocidade constante durante 3 minutos. Que distância percorre?",
+          "options": [
+            "3,6 km",
+            "60 m",
+            "600 m",
+            "60 km",
+            "36 km"
+          ]
+        },
+        {
+          "number": 19,
+          "prompt": "Uma bola é solta de certa altura e cai. Desprezando o ar, durante a queda:",
+          "options": [
+            "a energia potencial aumenta e a cinética diminui",
+            "as energias potencial e cinética diminuem",
+            "a potencial diminui, a cinética aumenta e a soma permanece constante",
+            "as duas energias permanecem constantes",
+            "a potencial aumenta, a cinética aumenta e a soma diminui"
+          ]
+        },
+        {
+          "number": 20,
+          "prompt": "As cidades A e B distam 180 km. Às 8 horas, um carro parte de A para B a 60 km/h e uma moto parte de B para A a 40 km/h, ambos com velocidade constante. Depois de quanto tempo eles se encontram?",
+          "options": [
+            "1 h 30 min",
+            "2 h",
+            "2 h 15 min",
+            "1 h 20 min",
+            "1 h 48 min"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Olimpíada Brasileira de Matemática e Exatas - Nível 2 - 8º e 9º anos",
+      "questions": [
+        {
+          "number": 1,
+          "prompt": "Durante uma atividade de investigação matemática, um professor apresentou aos alunos um desafio envolvendo números naturais de dois algarismos. Ele informou que determinado número possui a soma de seus algarismos igual a 12. Além disso, ao inverter a posição dos algarismos, formando um novo número, percebe-se que o valor obtido é 18 unidades maior que o número original. Com base nessas informações, determine qual é o número original apresentado pelo professor.",
+          "options": [
+            "39",
+            "66",
+            "75",
+            "57",
+            "84"
+          ]
+        },
+        {
+          "number": 2,
+          "prompt": "Durante uma atividade de organização de materiais em um laboratório, um estudante precisou descobrir os valores de duas quantidades desconhecidas, representadas pelas letras x e y. Ao analisar as informações disponíveis, percebeu que a soma de x com o dobro de y era igual a 14. Além disso, a diferença entre x e y era igual a 2. Com base nessas informações, determine o valor de x?",
+          "options": [
+            "4",
+            "6",
+            "5",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "number": 3,
+          "prompt": "Em uma aula de geometria, o professor desenha um hexágono regular no quadro e pergunta aos alunos: quantas diagonais possui esse hexágono? Considere apenas as diagonais internas, ou seja, as que ligam vértices não consecutivos. Determine a quantidade total de diagonais desse polígono.",
+          "options": [
+            "6",
+            "8",
+            "12",
+            "15",
+            "9"
+          ]
+        },
+        {
+          "number": 4,
+          "prompt": "Um produto tem preço inicial de 200 reais e recebe um desconto de 15%. Determine o preço final a ser pago, considerando o desconto",
+          "options": [
+            "R$ 150",
+            "R$ 160",
+            "R$ 175",
+            "R$ 170",
+            "R$ 185"
+          ]
+        },
+        {
+          "number": 5,
+          "prompt": "Qual é o próximo número da sequência 1, 4, 9, 16, 25?",
+          "options": [
+            "36",
+            "30",
+            "32",
+            "40",
+            "49"
+          ]
+        },
+        {
+          "number": 6,
+          "prompt": "Durante uma atividade de matemática, um professor apresenta uma situação em que a média aritmética de cinco números é igual a 12. Sabendo que quatro desses números são 8, 10, 12 e 14, determine qual deve ser o quinto número para que a média dos cinco valores seja exatamente 12.",
+          "options": [
+            "12",
+            "14",
+            "16",
+            "18",
+            "20"
+          ]
+        },
+        {
+          "number": 7,
+          "prompt": "Um triângulo possui dois ângulos de 50° e 60°. Quanto mede o terceiro ângulo?",
+          "options": [
+            "60°",
+            "70°",
+            "65°",
+            "75°",
+            "80°"
+          ]
+        },
+        {
+          "number": 8,
+          "prompt": "Uma pessoa compra 4 cadernos de R$ 3 cada. Quanto paga?",
+          "options": [
+            "R$ 9",
+            "R$ 10",
+            "R$ 14",
+            "R$ 12",
+            "R$ 16"
+          ]
+        },
+        {
+          "number": 9,
+          "prompt": "Se 2 elevado a x é igual a 32, quanto vale x?",
+          "options": [
+            "5",
+            "3",
+            "4",
+            "6",
+            "7"
+          ]
+        },
+        {
+          "number": 10,
+          "prompt": "Uma pessoa lê 96 páginas em 8 dias, sempre no mesmo ritmo. Quantas páginas lê por dia?",
+          "options": [
+            "8",
+            "10",
+            "14",
+            "16",
+            "12"
+          ]
+        },
+        {
+          "number": 11,
+          "prompt": "Em um laboratório, pesquisadores analisaram uma amostra de um elemento químico utilizado em materiais industriais. Um de seus átomos apresenta número atômico igual a 6 e número de massa igual a 14. Considerando que esse átomo é eletricamente neutro, a quantidade de prótons, nêutrons e elétrons é, respectivamente:",
+          "options": [
+            "6, 6 e 8.",
+            "14, 6 e 14.",
+            "6, 8 e 6.",
+            "8, 6 e 8.",
+            "14, 8 e 6."
+          ]
+        },
+        {
+          "number": 12,
+          "prompt": "Em estudos ambientais, cientistas utilizam diferentes isótopos de um mesmo elemento químico para investigar processos naturais e identificar a origem de determinados materiais. Dois átomos são considerados isótopos quando apresentam:",
+          "options": [
+            "Diferentes números de prótons e o mesmo número de massa.",
+            "O mesmo número de elétrons e diferentes números atômicos.",
+            "O mesmo número de prótons e diferentes números de nêutrons.",
+            "Diferentes números de prótons e nêutrons, mas a mesma massa.",
+            "O mesmo número de nêutrons e diferentes elementos químicos."
+          ]
+        },
+        {
+          "number": 13,
+          "prompt": "O cloro é um elemento químico amplamente utilizado no tratamento de água, devido à sua capacidade de atuar na desinfecção. Na tabela periódica, ele pertence à família dos halogênios. Essa família corresponde:",
+          "options": [
+            "Ao grupo 17, formado pelos halogênios.",
+            "Ao grupo 1, formado pelos metais alcalinos.",
+            "Ao grupo 2, formado pelos metais alcalino-terrosos.",
+            "Ao grupo 16, formado pelos calcogênios.",
+            "Ao grupo 18, formado pelos gases nobres."
+          ]
+        },
+        {
+          "number": 14,
+          "prompt": "Em uma análise química, foram identificadas duas substâncias: o gás oxigênio (O₂), presente no ar atmosférico, e o dióxido de carbono (CO₂), liberado em diversos processos de combustão. Essas substâncias são classificadas, respectivamente, como:",
+          "options": [
+            "Composta e simples.",
+            "Simples e simples.",
+            "Composta e composta.",
+            "Simples e composta.",
+            "Mistura e substância simples."
+          ]
+        },
+        {
+          "number": 15,
+          "prompt": "Em uma indústria de combustíveis, o gás metano (CH₄) é utilizado em processos de combustão para a produção de energia. Durante sua queima completa, ele reage com o oxigênio, formando dióxido de carbono e água. A equação química balanceada corretamente é:",
+          "options": [
+            "CH₄ + O₂ → CO₂ + H₂O.",
+            "2CH₄ + O₂ → 2CO₂ + H₂O.",
+            "CH₄ + 3O₂ → CO₂ + 3H₂O.",
+            "2CH₄ + 2O₂ → CO₂ + 4H₂O.",
+            "CH₄ + 2O₂ → CO₂ + 2H₂O."
+          ]
+        },
+        {
+          "number": 16,
+          "prompt": "Um carro parte do repouso com aceleração constante de 2 m/s². Que distância percorre nos primeiros 10 s?",
+          "options": [
+            "20 m",
+            "50 m",
+            "100 m",
+            "200 m",
+            "400 m"
+          ]
+        },
+        {
+          "number": 17,
+          "prompt": "Um bloco de 4 kg está sobre uma superfície lisa e sofre duas forças horizontais, de sentidos opostos, de 30 N e 10 N. Qual a aceleração do bloco?",
+          "options": [
+            "2,5 m/s²",
+            "7,5 m/s²",
+            "10 m/s²",
+            "20 m/s²",
+            "5 m/s²"
+          ]
+        },
+        {
+          "number": 18,
+          "prompt": "Um caminhão colide frontalmente com um carro pequeno. Durante a colisão, a força que o caminhão exerce no carro é:",
+          "options": [
+            "maior que a do carro no caminhão",
+            "igual, em módulo, à do carro no caminhão",
+            "menor que a do carro no caminhão",
+            "nula, porque o caminhão tem mais massa",
+            "maior, porque o caminhão é mais pesado"
+          ]
+        },
+        {
+          "number": 19,
+          "prompt": "Um guindaste ergue uma carga de 200 kg a uma altura de 10 m em 20 s, com velocidade constante. Qual a potência útil desenvolvida?",
+          "options": [
+            "100 W",
+            "2000 W",
+            "4000 W",
+            "1000 W",
+            "200 W"
+          ]
+        },
+        {
+          "number": 20,
+          "prompt": "Uma esfera de 0,5 kg é largada do repouso de uma altura de 20 m. Desprezando o ar, com que velocidade ela chega ao solo?",
+          "options": [
+            "20 m/s",
+            "10 m/s",
+            "40 m/s",
+            "200 m/s",
+            "5 m/s"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Olimpíada Brasileira de Matemática e Exatas - Nível 3 - Ensino Médio",
+      "questions": [
+        {
+          "number": 1,
+          "prompt": "Durante uma atividade de matemática, um professor propõe um desafio envolvendo os números inteiros positivos menores que 1.000. Os alunos devem identificar os números que são divisíveis por 3 ou por 5, considerando exclusivamente aqueles que são divisíveis por apenas um desses números, ou seja, que não sejam divisíveis simultaneamente por ambos. Com base nessas condições, determine quantos números inteiros positivos menores que 1.000 satisfazem essa propriedade.",
+          "options": [
+            "366",
+            "400",
+            "466",
+            "500",
+            "533"
+          ]
+        },
+        {
+          "number": 2,
+          "prompt": "Durante uma competição de lançamento de foguetes, um grupo de estudantes utilizou um modelo matemático para representar a trajetória do foguete ao longo do tempo. A altura é descrita pela função f (x) = x² - 4x + 3, e pede-se o valor mínimo dessa função.",
+          "options": [
+            "-1",
+            "-2",
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "number": 3,
+          "prompt": "Um pesquisador precisa somar os 20 primeiros números ímpares positivos para testar um padrão em uma sequência. Qual será o valor dessa soma?",
+          "options": [
+            "200",
+            "300",
+            "420",
+            "400",
+            "441"
+          ]
+        },
+        {
+          "number": 4,
+          "prompt": "Três moedas honestas são lançadas. Qual é a probabilidade de sair exatamente duas caras?",
+          "options": [
+            "1/8",
+            "1/4",
+            "3/8",
+            "1/2",
+            "5/8"
+          ]
+        },
+        {
+          "number": 5,
+          "prompt": "Se log na base 2 de x é igual a 5, quanto vale x?",
+          "options": [
+            "32",
+            "16",
+            "24",
+            "64",
+            "128"
+          ]
+        },
+        {
+          "number": 6,
+          "prompt": "Quantas diagonais possui um decágono?",
+          "options": [
+            "25",
+            "30",
+            "40",
+            "45",
+            "35"
+          ]
+        },
+        {
+          "number": 7,
+          "prompt": "Quais são as raízes da equação x² - 7x + 12 = 0?",
+          "options": [
+            "1 e 12",
+            "2 e 6",
+            "4 e 5",
+            "2 e 5",
+            "3 e 4"
+          ]
+        },
+        {
+          "number": 8,
+          "prompt": "Qual é o determinante da matriz [[2, 3], [1, 4]]?",
+          "options": [
+            "3",
+            "5",
+            "4",
+            "6",
+            "8"
+          ]
+        },
+        {
+          "number": 9,
+          "prompt": "Em um laboratório de física, durante um experimento de ondas, um estudante precisa relacionar a fase de um sinal com triângulos no círculo trigonométrico. Se o seno de um ângulo agudo no primeiro quadrante é 1/2, qual é a medida desse ângulo, em graus?",
+          "options": [
+            "15°",
+            "45°",
+            "30°",
+            "60°",
+            "90°"
+          ]
+        },
+        {
+          "number": 10,
+          "prompt": "Quantos anagramas distintos podem ser formados com as letras da palavra CASA?",
+          "options": [
+            "6",
+            "8",
+            "10",
+            "24",
+            "12"
+          ]
+        },
+        {
+          "number": 11,
+          "prompt": "Dados que podem ser utilizados: - Massa molar: H = 1 g/mol; C = 12 g/mol; O = 16 g/mol; S = 32 g/mol; Na = 23 g/mol. - Constante dos gases ideais: R = 0,082 atm·L·mol⁻¹·K⁻¹. - Calor específico da água: 4,2 J·g⁻¹·°C⁻¹. - Volume molar nas CNTP: 22,4 L/mol. Em uma indústria, o gás hidrogênio é utilizado para produzir água por meio de sua reação com oxigênio. A reação química é representada pela equação: 2 H₂ + O₂ → 2 H₂O Em determinado experimento, foram utilizados 4 mol de H₂ e 1 mol de O₂. Considerando que a reação ocorre completamente, qual será a quantidade máxima de água produzida e qual reagente permanecerá em excesso?",
+          "options": [
+            "4 mol de água, com excesso de oxigênio.",
+            "2 mol de água, com excesso de hidrogênio.",
+            "3 mol de água, sem excesso de reagentes.",
+            "1 mol de água, com excesso de oxigênio.",
+            "4 mol de água, sem excesso de reagentes."
+          ]
+        },
+        {
+          "number": 12,
+          "prompt": "Um laboratório precisa preparar uma solução de ácido sulfúrico (H₂SO₄) para realizar análises químicas. Para isso, um técnico dissolve 9,8 g desse ácido em água até completar o volume final de 500 mL. Sabendo que a massa molar do H₂SO₄ é 98 g/mol, qual é a concentração molar da solução obtida?",
+          "options": [
+            "0,05 mol/L.",
+            "0,10 mol/L.",
+            "0,50 mol/L.",
+            "1,00 mol/L.",
+            "0,20 mol/L."
+          ]
+        },
+        {
+          "number": 13,
+          "prompt": "Em um experimento, um gás ideal ocupa inicialmente um volume de 2 L, sob pressão constante, a uma temperatura de 300 K. Posteriormente, sua temperatura é elevada para 450 K, sem alteração da pressão. Considerando o comportamento de um gás ideal, qual será o novo volume ocupado pelo gás?",
+          "options": [
+            "1,0 L.",
+            "2,0 L.",
+            "2,5 L.",
+            "3,0 L.",
+            "4,5 L."
+          ]
+        },
+        {
+          "number": 14,
+          "prompt": "Uma indústria utiliza ácido clorídrico (HCl) em determinados processos de produção. Em uma análise laboratorial, foi identificada uma solução com concentração de HCl igual a 1,0 × 10⁻³ mol/L. Considerando a dissociação completa do ácido e a relação pH = −log[H⁺], qual é o pH aproximado dessa solução?",
+          "options": [
+            "1.",
+            "2.",
+            "3.",
+            "7.",
+            "11."
+          ]
+        },
+        {
+          "number": 15,
+          "prompt": "Durante um experimento, uma amostra de água de 200 g foi aquecida e sua temperatura aumentou de 20 °C para 25 °C. Considerando que não houve perdas de energia para o ambiente e que o calor específico da água é 4,2 J·g⁻¹·°C⁻¹, determine a quantidade de calor absorvida. Utilize a expressão: Q = m · c · ΔT",
+          "options": [
+            "4.200 J.",
+            "2.100 J.",
+            "3.200 J.",
+            "5.200 J.",
+            "8.400 J."
+          ]
+        },
+        {
+          "number": 16,
+          "prompt": "Um carrinho de 2 kg a 6 m/s colide com outro de 4 kg em repouso e os dois seguem unidos. Qual a velocidade do conjunto logo após a colisão?",
+          "options": [
+            "1 m/s",
+            "3 m/s",
+            "4 m/s",
+            "2 m/s",
+            "6 m/s"
+          ]
+        },
+        {
+          "number": 17,
+          "prompt": "Um gás recebe 500 J de calor e realiza 200 J de trabalho. Qual a variação da sua energia interna?",
+          "options": [
+            "300 J",
+            "100 J",
+            "500 J",
+            "700 J",
+            "200 J"
+          ]
+        },
+        {
+          "number": 18,
+          "prompt": "Um objeto é colocado a 30 cm de uma lente convergente de distância focal 20 cm. A que distância da lente se forma a imagem?",
+          "options": [
+            "12 cm",
+            "30 cm",
+            "60 cm",
+            "90 cm",
+            "45 cm"
+          ]
+        },
+        {
+          "number": 19,
+          "prompt": "Um pêndulo simples de comprimento 2,5 m oscila com pequenas amplitudes. Qual o seu período?",
+          "options": [
+            "π/2 s",
+            "π s",
+            "2π s",
+            "4π s",
+            "3π s"
+          ]
+        },
+        {
+          "number": 20,
+          "prompt": "Uma bola é lançada horizontalmente com 15 m/s do alto de um penhasco de 20 m de altura. Desprezando o ar, qual o módulo da velocidade da bola ao atingir o solo?",
+          "options": [
+            "15 m/s",
+            "20 m/s",
+            "35 m/s",
+            "30 m/s",
+            "25 m/s"
+          ]
+        }
+      ]
+    }
+  ]
+}
