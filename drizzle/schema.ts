@@ -119,7 +119,7 @@ export const obmeRegistrations = mysqlTable(
     payloadCiphertext: longtext("payloadCiphertext").notNull(),
     payloadIv: varchar("payloadIv", { length: 24 }).notNull(),
     payloadAuthTag: varchar("payloadAuthTag", { length: 32 }).notNull(),
-    cpfFingerprint: varchar("cpfFingerprint", { length: 64 }).notNull().unique(),
+    cpfFingerprint: varchar("cpfFingerprint", { length: 64 }).unique(),
     status: mysqlEnum("status", ["received", "pending", "confirmed", "cancelled"]).default("received").notNull(),
     privacyNoticeVersion: varchar("privacyNoticeVersion", { length: 32 }).notNull(),
     privacyAcceptedAt: datetime("privacyAcceptedAt").notNull(),

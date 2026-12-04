@@ -89,11 +89,6 @@ function piiEncryptionKey() {
   if (!/^[a-fA-F0-9]{64}$/.test(hex)) return null;
   return Buffer.from(hex, "hex");
 }
-function cpfFingerprint(cpf: string) {
-  const key = piiEncryptionKey();
-  if (!key) throw Object.assign(new Error("A chave de proteção dos dados de inscrição não está configurada."), { status: 503 });
-  return createHmac("sha256", key).update(`obme-cpf:v1:${cpf}`).digest("hex");
-}
 function encryptRegistration(payload: Record<string, string | boolean>) {
   const key = piiEncryptionKey();
   if (!key) throw Object.assign(new Error("A chave de proteção dos dados de inscrição não está configurada."), { status: 503 });
@@ -120,14 +115,6 @@ function examAnswerMap(value: string): Record<string, number> {
   const parsed = safeJson(value);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
   return Object.fromEntries(Object.entries(parsed as Record<string, unknown>).filter(([key, choice]) => /^(?:[1-9]|1\d|20)$/.test(key) && Number.isInteger(choice) && Number(choice) >= 0 && Number(choice) <= 4).map(([key, choice]) => [key, Number(choice)]));
-}
-function validCpf(value: string) {
-  const input = value.trim();
-  if (!/^(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/.test(input)) return false;
-  const cpf = input.replace(/\D/g, "");
-  if (!/^\d{11}$/.test(cpf) || /^([0-9])\1{10}$/.test(cpf)) return false;
-  const digit = (base: string, factor: number) => { let sum = 0; for (const char of base) sum += Number(char) * factor--; const result = (sum * 10) % 11; return result === 10 ? 0 : result; };
-  return digit(cpf.slice(0, 9), 10) === Number(cpf[9]) && digit(cpf.slice(0, 10), 11) === Number(cpf[10]);
 }
 function validBirthDate(value: unknown) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -160,7 +147,16 @@ async function loadRegistrationConfig(db: NonNullable<Awaited<ReturnType<typeof 
   };
 }
 function registrationNotice(config: RegistrationConfig) {
-  return [config.privacyNotice.trim(), config.privacyContact.trim() ? `Canal de privacidade indicado pela organização: ${config.privacyContact.trim()}` : ""].filter(Boolean).join("\n\n");
+  const policy = config.privacyNotice
+    .split(/(?<=[.!?])\s+|\n+/)
+    .filter((sentence) => !/\bcpf\b/i.test(sentence))
+    .join(" ")
+    .trim();
+  return [
+    policy || DEFAULT_OBME_PRIVACY_NOTICE,
+    "O formulário público de inscrição não solicita CPF.",
+    config.privacyContact.trim() ? `Canal de privacidade indicado pela organização: ${config.privacyContact.trim()}` : "",
+  ].filter(Boolean).join("\n\n");
 }
 function registrationNoticeVersion(config: RegistrationConfig) {
   return createHash("sha256").update(registrationNotice(config)).digest("hex").slice(0, 24);
@@ -337,8 +333,6 @@ export function registerObmeRoutes(app: Express) {
     if (!enabled) return fail(res, 423, "As inscrições ainda não estão abertas ou a configuração de privacidade está incompleta.");
     if (typeof req.body?.website === "string" && req.body.website.trim()) return fail(res, 400, "Não foi possível concluir a inscrição.");
     const fullName = typeof req.body?.fullName === "string" ? req.body.fullName.trim().replace(/\s+/g, " ") : "";
-    const cpfInput = typeof req.body?.cpf === "string" ? req.body.cpf.trim() : "";
-    const cpf = cpfInput.replace(/\D/g, "");
     const birthDate = validBirthDate(req.body?.birthDate);
     const schoolName = typeof req.body?.schoolName === "string" ? req.body.schoolName.trim().replace(/\s+/g, " ") : "";
     const schoolLevel = typeof req.body?.schoolLevel === "string" ? req.body.schoolLevel.trim() : "";
@@ -346,14 +340,14 @@ export function registerObmeRoutes(app: Express) {
     const phone = typeof req.body?.phone === "string" ? req.body.phone.replace(/\D/g, "") : "";
     const privacyAccepted = req.body?.privacyAccepted === true;
     const termsAccepted = req.body?.termsAccepted === true;
-    if (fullName.length < 3 || fullName.length > 180 || !validCpf(cpfInput) || !birthDate || schoolName.length < 2 || schoolName.length > 180 || !config.schoolLevels.includes(schoolLevel) || !validEmail(email) || !/^\d{10,11}$/.test(phone) || !privacyAccepted || !termsAccepted) return fail(res, 400, "Confira os dados obrigatórios e aceite os Termos de Uso e o Aviso de Privacidade.");
+    if (fullName.length < 3 || fullName.length > 180 || !birthDate || schoolName.length < 2 || schoolName.length > 180 || !config.schoolLevels.includes(schoolLevel) || !validEmail(email) || !/^\d{10,11}$/.test(phone) || !privacyAccepted || !termsAccepted) return fail(res, 400, "Confira os dados obrigatórios e aceite os Termos de Uso e o Aviso de Privacidade.");
     const id = randomUUID();
     const protocol = `OBME-${randomBytes(12).toString("hex").toUpperCase()}`;
     const createdAt = new Date();
-    const payload = { fullName, cpf, birthDate: birthDate.toISOString().slice(0, 10), schoolName, schoolLevel, email, phone };
+    const payload = { fullName, birthDate: birthDate.toISOString().slice(0, 10), schoolName, schoolLevel, email, phone };
     const encrypted = encryptRegistration(payload);
     try {
-      await db.insert(obmeRegistrations).values({ id, protocol, payloadCiphertext: encrypted.ciphertext, payloadIv: encrypted.iv, payloadAuthTag: encrypted.tag, cpfFingerprint: cpfFingerprint(cpf), status: "received", privacyNoticeVersion: registrationNoticeVersion(config), privacyAcceptedAt: createdAt, termsVersion: OBME_TERMS_VERSION, termsAcceptedAt: createdAt, guardianConsentAt: null, guardianConsentVersion: null });
+      await db.insert(obmeRegistrations).values({ id, protocol, payloadCiphertext: encrypted.ciphertext, payloadIv: encrypted.iv, payloadAuthTag: encrypted.tag, status: "received", privacyNoticeVersion: registrationNoticeVersion(config), privacyAcceptedAt: createdAt, termsVersion: OBME_TERMS_VERSION, termsAcceptedAt: createdAt, guardianConsentAt: null, guardianConsentVersion: null });
     } catch {
       return fail(res, 409, "Não foi possível concluir a inscrição. Revise os dados ou procure o canal informado pela organização.");
     }
@@ -519,7 +513,7 @@ export function registerObmeRoutes(app: Express) {
       try {
         const data = decryptRegistration(row);
         const created = row.createdAt.getTime();
-        const combined = [data.fullName, data.cpf, data.schoolName, data.schoolLevel, row.protocol].map((value) => String(value ?? "").toLocaleLowerCase("pt-BR"));
+        const combined = [data.fullName, data.schoolName, data.schoolLevel, row.protocol].map((value) => String(value ?? "").toLocaleLowerCase("pt-BR"));
         if (status && row.status !== status || from && created < from.getTime() || to && created > to.getTime()) return [];
         if (q && !combined.some((value) => value.includes(q))) return [];
         if (school && !String(data.schoolName ?? "").toLocaleLowerCase("pt-BR").includes(school)) return [];
@@ -536,7 +530,9 @@ export function registerObmeRoutes(app: Express) {
     const row = (await db.select().from(obmeRegistrations).where(eq(obmeRegistrations.id, req.params.id)).limit(1))[0];
     if (!row) return fail(res, 404, "Inscrição não encontrada.");
     const data = decryptRegistration(row);
-    res.set("Cache-Control", "private, no-store").json({ registration: { id: row.id, protocol: row.protocol, ...data, privacyAccepted: Boolean(row.privacyAcceptedAt), privacyNoticeVersion: row.privacyNoticeVersion, privacyAcceptedAt: row.privacyAcceptedAt, termsVersion: row.termsVersion, termsAcceptedAt: row.termsAcceptedAt, guardianConsentAt: row.guardianConsentAt, createdAt: row.createdAt, status: row.status } });
+    const registrationData = { ...data };
+    delete registrationData.cpf;
+    res.set("Cache-Control", "private, no-store").json({ registration: { id: row.id, protocol: row.protocol, ...registrationData, privacyAccepted: Boolean(row.privacyAcceptedAt), privacyNoticeVersion: row.privacyNoticeVersion, privacyAcceptedAt: row.privacyAcceptedAt, termsVersion: row.termsVersion, termsAcceptedAt: row.termsAcceptedAt, guardianConsentAt: row.guardianConsentAt, createdAt: row.createdAt, status: row.status } });
   }));
   app.patch("/api/obme/admin/registrations/:id", wrap(async (req, res) => {
     if (!sameOriginRequest(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
@@ -555,14 +551,12 @@ export function registerObmeRoutes(app: Express) {
     if (req.body?.data && typeof req.body.data === "object") {
       const existing = decryptRegistration(row);
       const merged = { ...existing } as Record<string, string | boolean>;
-      const allowed = ["fullName", "cpf", "birthDate", "schoolName", "schoolLevel", "email", "phone", "guardianName", "guardianRelationship", "guardianEmail", "guardianConsent"];
+      const allowed = ["fullName", "birthDate", "schoolName", "schoolLevel", "email", "phone", "guardianName", "guardianRelationship", "guardianEmail", "guardianConsent"];
       for (const field of allowed) if (Object.prototype.hasOwnProperty.call(req.body.data, field)) { merged[field] = req.body.data[field]; changedFields.push(field); }
-      const cpfInput = typeof merged.cpf === "string" ? merged.cpf.trim() : "";
-      const cpf = cpfInput.replace(/\D/g, "");
       const birth = validBirthDate(merged.birthDate);
-      if (String(merged.fullName).trim().length < 3 || !validCpf(cpfInput) || !birth || String(merged.schoolName).trim().length < 2 || !validEmail(merged.email) || !/^\d{10,11}$/.test(String(merged.phone).replace(/\D/g, ""))) return fail(res, 400, "Dados atualizados inválidos.");
+      if (String(merged.fullName).trim().length < 3 || !birth || String(merged.schoolName).trim().length < 2 || !validEmail(merged.email) || !/^\d{10,11}$/.test(String(merged.phone).replace(/\D/g, ""))) return fail(res, 400, "Dados atualizados inválidos.");
       const encrypted = encryptRegistration(merged);
-      update.payloadCiphertext = encrypted.ciphertext; update.payloadIv = encrypted.iv; update.payloadAuthTag = encrypted.tag; update.cpfFingerprint = cpfFingerprint(cpf);
+      update.payloadCiphertext = encrypted.ciphertext; update.payloadIv = encrypted.iv; update.payloadAuthTag = encrypted.tag;
     }
     if (!Object.keys(update).length) return fail(res, 400, "Nenhuma alteração informada.");
     try { await db.update(obmeRegistrations).set(update).where(eq(obmeRegistrations.id, row.id)); }

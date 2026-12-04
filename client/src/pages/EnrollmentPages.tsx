@@ -8,13 +8,10 @@ const LOGO = "/assets/obme-logo.jpg";
 type EnrollmentOptions = { enabled: boolean; privacyNotice: string; schoolLevels: string[]; formToken: string };
 type RegistrationResult = { protocol: string; receivedAt: string; status: string };
 type RegistrationPayload = {
-  fullName: string; cpf: string; birthDate: string; schoolName: string; schoolLevel: string;
+  fullName: string; birthDate: string; schoolName: string; schoolLevel: string;
   email: string; phone: string; termsAccepted: boolean; privacyAccepted: boolean; website: string;
 };
 
-function maskCpf(value: string) {
-  return value.replace(/\D/g, "").slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-}
 function maskPhone(value: string) {
   const digits = value.replace(/\D/g, "").slice(0, 11);
   if (digits.length <= 2) return digits ? `(${digits}` : "";
@@ -90,7 +87,7 @@ export function PrivacyPage() {
   return <div className="enroll-page"><header className="enroll-header enroll-registration-header"><EnrollBrand /><Link className="enroll-answer-link" href="/">Voltar ao início</Link></header><main className="enroll-form-layout">
     <p className="enroll-eyebrow">OBME · DADOS PESSOAIS</p><h1>Aviso de Privacidade e LGPD</h1>
     <section className="enroll-privacy-notice"><h2>Quem trata os dados</h2><p>A equipe organizadora da OBME administra os dados enviados pela plataforma. Os cadastros de inscrição são consultados apenas por usuários autorizados na área administrativa.</p>
-      <h2>Dados e finalidade</h2><p>O formulário de inscrição solicita nome, CPF, data de nascimento, escola, nível escolar, e-mail e telefone para identificar inscrições, organizar a participação e tratar assuntos operacionais da Olimpíada. O cadastro aceita participantes de todas as idades, conforme orientação da organização.</p>
+      <h2>Dados e finalidade</h2><p>O formulário de inscrição solicita nome, data de nascimento, escola, nível escolar, e-mail e telefone para organizar a participação e tratar assuntos operacionais da Olimpíada. O formulário não solicita CPF. O cadastro aceita participantes de todas as idades, conforme orientação da organização.</p>
       <h2>Segurança e guarda</h2><p>Os dados pessoais da inscrição e os pedidos enviados por esta página são cifrados no armazenamento do servidor e o acesso administrativo é restrito por autenticação. São medidas de proteção para reduzir riscos, não uma garantia absoluta contra incidentes. Os dados devem ser mantidos somente pelo tempo necessário à organização da Olimpíada e a obrigações legais aplicáveis; solicitações de revisão, correção ou eliminação podem ser enviadas abaixo.</p>
       {notice && <><h2>Aviso vigente para a inscrição</h2><p>{notice}</p></>}{loadError && <p role="alert">Não foi possível carregar o aviso operacional: {loadError}</p>}
       <p>Este texto descreve as medidas e o uso informado pela OBME; não é certificação nem garantia jurídica de conformidade. A organização deve revisar periodicamente suas práticas e este aviso.</p>
@@ -131,7 +128,6 @@ export function RegistrationPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState<{ fullName: string } & RegistrationResult | null>(null);
-  const [cpf, setCpf] = useState("");
   const [phone, setPhone] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
@@ -144,13 +140,12 @@ export function RegistrationPage() {
     return () => { active = false; };
   }, []);
 
-  const updateCpf = (event: ChangeEvent<HTMLInputElement>) => setCpf(maskCpf(event.target.value));
   const updatePhone = (event: ChangeEvent<HTMLInputElement>) => setPhone(maskPhone(event.target.value));
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setSubmitting(true);
     const data = new FormData(event.currentTarget);
     const payload: RegistrationPayload = {
-      fullName: String(data.get("fullName") || ""), cpf, birthDate: String(data.get("birthDate") || ""),
+      fullName: String(data.get("fullName") || ""), birthDate: String(data.get("birthDate") || ""),
       schoolName: String(data.get("schoolName") || ""), schoolLevel: String(data.get("schoolLevel") || ""),
       email: String(data.get("email") || ""), phone, termsAccepted: data.get("termsAccepted") === "on",
       privacyAccepted: data.get("privacyAccepted") === "on",
@@ -170,7 +165,7 @@ export function RegistrationPage() {
       <form className="enroll-form" onSubmit={submit} aria-label="Formulário de inscrição">
         <fieldset disabled={!options?.enabled || submitting}><legend>Dados do participante</legend>
           <label htmlFor="enroll-full-name">Nome completo</label><input id="enroll-full-name" name="fullName" autoComplete="name" required />
-          <div className="enroll-field-grid"><div><label htmlFor="enroll-cpf">CPF</label><input id="enroll-cpf" name="cpf" inputMode="numeric" autoComplete="off" value={cpf} onChange={updateCpf} placeholder="000.000.000-00" required /></div><div><label htmlFor="enroll-birth-date">Data de nascimento</label><input id="enroll-birth-date" name="birthDate" type="date" autoComplete="bday" required /></div></div>
+          <label htmlFor="enroll-birth-date">Data de nascimento</label><input id="enroll-birth-date" name="birthDate" type="date" autoComplete="bday" required />
           <label htmlFor="enroll-school">Nome da escola</label><input id="enroll-school" name="schoolName" autoComplete="organization" required />
           <label htmlFor="enroll-level">Nível escolar</label><select id="enroll-level" name="schoolLevel" required defaultValue=""><option value="" disabled>Selecione</option>{options?.schoolLevels.map((level) => <option key={level} value={level}>{level}</option>)}</select>
           <div className="enroll-field-grid"><div><label htmlFor="enroll-email">E-mail</label><input id="enroll-email" name="email" type="email" autoComplete="email" required /></div><div><label htmlFor="enroll-phone">Telefone</label><input id="enroll-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={updatePhone} placeholder="(00) 00000-0000" required /></div></div>

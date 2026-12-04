@@ -36,6 +36,13 @@
       "when": 1796222759805,
       "tag": "0004_obme_privacy_and_terms",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796376326000,
+      "tag": "0005_remove_cpf_from_new_registrations",
+      "breakpoints": true
     }
   ]
 }
