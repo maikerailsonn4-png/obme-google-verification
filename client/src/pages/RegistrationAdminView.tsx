@@ -99,7 +99,7 @@ export default function RegistrationAdminView() {
 
   useEffect(() => {
     void load(page, applied);
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(page, applied, true); }, 10_000);
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(page, applied, true); }, 2_000);
     return () => window.clearInterval(timer);
   }, [load, page, applied]);
   const openDetails = async (id: string) => {
@@ -152,7 +152,7 @@ export default function RegistrationAdminView() {
         <button className="button button-dark" type="submit"><Search size={16} /> Aplicar filtros</button>
       </div>
     </form>
-    <div className="admin-toolbar"><span className="result-total" aria-live="polite">{total} inscrição{total === 1 ? "" : "ões"}</span><span className="field-help">Atualização automática a cada 10 segundos{lastUpdated ? ` · última às ${lastUpdated.toLocaleTimeString("pt-BR")}` : " · carregando"}</span><button className="button button-outline" type="button" onClick={() => void load(page, applied)}>Atualizar agora</button></div>
+    <div className="admin-toolbar"><span className="result-total" aria-live="polite">{total} inscrição{total === 1 ? "" : "ões"}</span><span className="field-help">Atualização automática a cada 2 segundos{lastUpdated ? ` · última às ${lastUpdated.toLocaleTimeString("pt-BR")}` : " · carregando"}</span><button className="button button-outline" type="button" onClick={() => void load(page, applied)}>Atualizar agora</button></div>
     <section className="surface-card table-surface"><div className="data-table-wrap"><table className="data-table"><thead><tr><th>Protocolo</th><th>Inscrito(a)</th><th>Escola</th><th>Série / nível</th><th>Recebida em</th><th>Status</th></tr></thead><tbody>
       {loading ? <tr><td colSpan={6} className="table-empty">Carregando inscrições…</td></tr> : items.length ? items.map((item) => <tr key={item.id}><td><button className="table-text-action" onClick={() => void openDetails(item.id)}>{item.protocol || "Ver detalhes"}</button></td><td><button className="registration-name-button" onClick={() => void openDetails(item.id)}>{item.fullName}</button></td><td>{item.schoolName || "—"}</td><td>{item.schoolLevel || "—"}</td><td>{dateLabel(item.createdAt)}</td><td><StatusBadge value={item.status} /></td></tr>) : <tr><td colSpan={6} className="table-empty">{error ? "Não foi possível carregar as inscrições." : "Nenhuma inscrição encontrada para os filtros selecionados."}</td></tr>}
     </tbody></table></div></section>
