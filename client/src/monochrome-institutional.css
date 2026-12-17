@@ -1,0 +1,2888 @@
+/* Camada gerada a partir dos estilos existentes; manter as regras de layout e responsividade originais. */
+:root {
+  color: #222222 !important;
+  background-color: #EEEEEE !important;
+  --ink: #000000 !important;
+  --muted: #777777 !important;
+  --line: #EEEEEE !important;
+  --paper: #FFFFFF !important;
+  --white: #FFFFFF !important;
+  --blue: #000000 !important;
+  --blue-dark: #000000 !important;
+  --soft: #EEEEEE !important;
+  --green: #222222 !important;
+  --red: #222222 !important;
+  --amber: #777777 !important;
+}
+
+#root button:focus-visible, #root a:focus-visible, #root input:focus-visible, #root select:focus-visible, #root textarea:focus-visible {
+  outline-color: #777777 !important;
+}
+
+::selection {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .brand-mark {
+  background-color: #000000 !important;
+}
+
+#root .brand-text small {
+  color: #222222 !important;
+}
+
+#root .public-header nav a {
+  color: #222222 !important;
+}
+
+#root .public-header nav a:hover {
+  color: #222222 !important;
+}
+
+#root .eyebrow, #root .section-index {
+  color: #222222 !important;
+}
+
+#root .status-dot, #root .workspace-dot, #root .secure-indicator span {
+  background-color: #777777 !important;
+}
+
+#root .landing-lead {
+  color: #222222 !important;
+}
+
+#root .landing-note {
+  border-left-color: #777777 !important;
+}
+
+#root .button-dark {
+  background-color: #222222 !important;
+  color: #FFFFFF !important;
+}
+
+#root .button-dark:hover {
+  background-color: #000000 !important;
+}
+
+#root .button-outline {
+  background-color: #FFFFFF !important;
+  border-color: #777777 !important;
+  color: #222222 !important;
+}
+
+#root .button-outline:hover {
+  background-color: #EEEEEE !important;
+}
+
+#root .landing-meta {
+  color: #222222 !important;
+}
+
+#root .landing-meta span+span {
+  border-left-color: #777777 !important;
+}
+
+#root .landing-brand-panel {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .landing-brand-panel:before {
+  background-color: #000000 !important;
+  background-image: none !important;
+}
+
+#root .panel-caption, #root .panel-bottom {
+  color: #777777 !important;
+}
+
+#root .landing-footnote {
+  color: #222222 !important;
+}
+
+#root .landing-footnote a, #root .text-link {
+  color: #222222 !important;
+}
+
+#root .site-footer {
+  color: #222222 !important;
+}
+
+#root .site-footer strong {
+  color: #222222 !important;
+}
+
+#root .site-footer span:last-child {
+  color: #222222 !important;
+}
+
+#root .breadcrumb {
+  color: #222222 !important;
+}
+
+#root .breadcrumb a {
+  color: #222222 !important;
+}
+
+#root .catalog-heading p {
+  color: #222222 !important;
+}
+
+#root .edition-count {
+  color: #222222 !important;
+}
+
+#root .year-card {
+  background-color: #FFFFFF !important;
+}
+
+#root .year-card svg {
+  color: #777777 !important;
+}
+
+#root .year-card:hover, #root .year-card.selected {
+  border-color: #777777 !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .year-card.selected {
+  color: #222222 !important;
+}
+
+#root .clear-button {
+  color: #222222 !important;
+}
+
+#root .result-total {
+  color: #222222 !important;
+}
+
+#root .search-field {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .search-field input {
+  color: #222222 !important;
+}
+
+#root .search-field input::placeholder {
+  color: #777777 !important;
+}
+
+#root .filter-bar select, #root .form-stack select, #root .form-grid select {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .answer-year {
+  color: #222222 !important;
+}
+
+#root .answer-tags span {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .answer-title:hover {
+  color: #222222 !important;
+}
+
+#root .answer-content p {
+  color: #222222 !important;
+}
+
+#root .answer-date {
+  color: #222222 !important;
+}
+
+#root .answer-open {
+  border-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .answer-open:hover {
+  background-color: #EEEEEE !important;
+}
+
+#root .empty-state {
+  color: #222222 !important;
+  border-color: #777777 !important;
+}
+
+#root .empty-state strong {
+  color: #222222 !important;
+}
+
+#root .loading-line {
+  color: #222222 !important;
+}
+
+#root .closed-symbol {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .closed-notice p:not(.eyebrow) {
+  color: #222222 !important;
+}
+
+#root .detail-card {
+  background-color: #FFFFFF !important;
+}
+
+#root .detail-overline {
+  color: #222222 !important;
+}
+
+#root .detail-meta span {
+  color: #222222 !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .detail-description {
+  color: #222222 !important;
+}
+
+#root .login-page {
+  background-color: #EEEEEE !important;
+}
+
+#root .login-top {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .login-intro>p:not(.eyebrow) {
+  color: #222222 !important;
+}
+
+#root .login-trust {
+  color: #222222 !important;
+}
+
+#root .login-trust svg {
+  color: #222222 !important;
+}
+
+#root .auth-card {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .auth-symbol {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .form-stack label, #root .form-grid label {
+  color: #222222 !important;
+}
+
+#root .form-stack input, #root .form-grid input, #root .form-grid textarea, #root .category-add input {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .form-stack input::placeholder, #root .form-grid input::placeholder, #root .form-grid textarea::placeholder {
+  color: #777777 !important;
+}
+
+#root .field-help {
+  color: #222222 !important;
+}
+
+#root .switch-auth {
+  color: #222222 !important;
+}
+
+#root .alert-error {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .alert-warning {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .alert-success {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .form-stack>label input:focus, #root .form-grid input:focus, #root .form-grid textarea:focus {
+  border-color: #777777 !important;
+}
+
+#root .login-page .site-footer {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .password-gate>div>p {
+  color: #222222 !important;
+}
+
+#root .admin-shell {
+  background-color: #EEEEEE !important;
+}
+
+#root .admin-sidebar {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .admin-brand-row {
+  border-bottom-color: #000000 !important;
+}
+
+#root .admin-sidebar .brand-text strong {
+  color: #FFFFFF !important;
+}
+
+#root .admin-sidebar .brand-text small {
+  color: #777777 !important;
+}
+
+#root .workspace-label {
+  color: #777777 !important;
+}
+
+#root .workspace-dot {
+  background-color: #777777 !important;
+}
+
+#root .admin-nav-link {
+  color: #777777 !important;
+}
+
+#root .admin-nav-link:hover {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .admin-nav-link.active {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .admin-nav-link.active:before {
+  background-color: #777777 !important;
+}
+
+#root .sidebar-site-link {
+  border-top-color: #000000 !important;
+  color: #777777 !important;
+}
+
+#root .sidebar-user {
+  border-top-color: #000000 !important;
+}
+
+#root .avatar-initial, #root .topbar-initial {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .sidebar-user-copy strong {
+  color: #FFFFFF !important;
+}
+
+#root .sidebar-user-copy span {
+  color: #777777 !important;
+}
+
+#root .logout-button, #root .icon-button {
+  color: #777777 !important;
+}
+
+#root .logout-button:hover {
+  color: #FFFFFF !important;
+}
+
+#root .admin-credit {
+  color: #222222 !important;
+}
+
+#root .admin-topbar {
+  background-color: #FFFFFF !important;
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .admin-breadcrumb {
+  color: #222222 !important;
+}
+
+#root .admin-breadcrumb span {
+  color: #777777 !important;
+}
+
+#root .secure-indicator {
+  color: #222222 !important;
+}
+
+#root .secure-indicator span {
+  background-color: #777777 !important;
+}
+
+#root .topbar-initial {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .admin-footer {
+  border-top-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .welcome-strip {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .welcome-strip p {
+  color: #222222 !important;
+}
+
+#root .welcome-badge {
+  border-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .metric-card {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .metric-top {
+  color: #222222 !important;
+}
+
+#root .metric-top svg {
+  color: #222222 !important;
+}
+
+#root .metric-note {
+  color: #777777 !important;
+}
+
+#root .surface-card {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .compact-row {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .file-tile {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .compact-copy span {
+  color: #222222 !important;
+}
+
+#root .summary-lines>div {
+  border-top-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .summary-lines strong {
+  color: #222222 !important;
+}
+
+#root .summary-link {
+  border-top-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .empty-inline {
+  color: #222222 !important;
+}
+
+#root .section-page-heading p {
+  color: #222222 !important;
+}
+
+#root .data-table th {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .data-table td {
+  border-bottom-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .table-title strong {
+  color: #222222 !important;
+}
+
+#root .table-title small, #root .table-subline {
+  color: #222222 !important;
+}
+
+#root .status-pill {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .status-published, #root .status-active {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .status-draft {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .status-unpublished, #root .status-blocked, #root .status-banned, #root .status-disabled {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .table-actions button {
+  color: #222222 !important;
+}
+
+#root .table-actions button:hover {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .table-actions .danger-icon:hover {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .table-empty {
+  color: #222222 !important;
+}
+
+#root .category-chip {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .category-add {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .inline-error {
+  color: #222222 !important;
+}
+
+#root .modal-backdrop {
+  background-color: #777777 !important;
+}
+
+#root .form-modal {
+  background-color: #FFFFFF !important;
+  border-color: #777777 !important;
+  box-shadow: none !important;
+}
+
+#root .modal-heading {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .form-grid label small {
+  color: #222222 !important;
+}
+
+#root .upload-control {
+  border-color: #777777 !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .modal-actions {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .table-text-action {
+  color: #222222 !important;
+}
+
+#root .danger-text {
+  color: #222222 !important;
+}
+
+#root .settings-card>p {
+  color: #222222 !important;
+}
+
+#root .mode-option {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .mode-option.selected {
+  border-color: #777777 !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .radio-dot {
+  border-color: #777777 !important;
+}
+
+#root .mode-option.selected .radio-dot {
+  border-color: #777777 !important;
+}
+
+#root .mode-option small {
+  color: #222222 !important;
+}
+
+#root .mode-option>svg {
+  color: #222222 !important;
+}
+
+#root .config-health {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .config-health span {
+  color: #222222 !important;
+}
+
+#root .config-health svg {
+  color: #222222 !important;
+}
+
+#root .config-health strong {
+  color: #222222 !important;
+}
+
+#root .session-row {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .session-row span, #root .activity-row span {
+  color: #222222 !important;
+}
+
+#root .activity-row {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .activity-mark {
+  background-color: #777777 !important;
+}
+
+#root .app-loading {
+  color: #222222 !important;
+}
+
+#root .loader-mark {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+@media (max-width:760px) {
+#root .sidebar-close {
+  color: #FFFFFF !important;
+}
+}
+
+@media (max-width:760px) {
+#root .sidebar-backdrop {
+  background-color: #777777 !important;
+}
+}
+
+@media (max-width:760px) {
+#root .menu-toggle span {
+  background-color: #000000 !important;
+}
+}
+
+#root .enroll-page {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-header {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .enroll-brand img {
+  background-color: #000000 !important;
+}
+
+#root .enroll-brand small {
+  color: #222222 !important;
+}
+
+#root .enroll-header nav a, #root .enroll-answer-link {
+  color: #222222 !important;
+}
+
+#root .enroll-header nav a:hover, #root .enroll-answer-link:hover {
+  color: #222222 !important;
+}
+
+#root .enroll-cta, #root .enroll-button {
+  border-color: #000000 !important;
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .enroll-cta:hover, #root .enroll-button:hover {
+  background-color: #000000 !important;
+}
+
+#root .enroll-hero {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .enroll-hero:before {
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-eyebrow {
+  color: #777777 !important;
+}
+
+#root .enroll-hero-copy>p:not(.enroll-eyebrow) {
+  color: #777777 !important;
+}
+
+#root .enroll-hero-subtitle {
+  color: #FFFFFF !important;
+}
+
+#root .enroll-button-light {
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .enroll-button-light:hover {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-about-copy {
+  color: #222222 !important;
+}
+
+#root .enroll-feature-card {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .enroll-feature-card svg {
+  color: #222222 !important;
+}
+
+#root .enroll-feature-card p {
+  color: #222222 !important;
+}
+
+#root .enroll-steps {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .enroll-steps li {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .enroll-steps li>span {
+  color: #222222 !important;
+}
+
+#root .enroll-steps li p {
+  color: #222222 !important;
+}
+
+#root .enroll-steps li strong {
+  color: #222222 !important;
+}
+
+#root .enroll-signup {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .enroll-footer {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .enroll-footer nav a {
+  color: #222222 !important;
+}
+
+#root .enroll-form-intro>p:not(.enroll-eyebrow) {
+  color: #222222 !important;
+}
+
+#root .enroll-form fieldset {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .enroll-form label:not(.enroll-checkbox) {
+  color: #222222 !important;
+}
+
+#root .enroll-form input:not([type=checkbox]), #root .enroll-form select {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .enroll-checkbox {
+  color: #222222 !important;
+}
+
+#root .enroll-checkbox input {
+  accent-color: #000000 !important;
+}
+
+#root .enroll-consents {
+  border-color: #777777 !important;
+}
+
+#root .enroll-privacy-notice {
+  border-left-color: #777777 !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-state {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-alert {
+  border-color: #777777 !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-success {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-success dt {
+  color: #222222 !important;
+}
+
+#root .registration-filter-grid label {
+  color: #222222 !important;
+}
+
+#root .registration-filter-grid input:not([type=checkbox]), #root .registration-filter-grid select, #root .registration-status-control select {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .registration-name-button {
+  color: #222222 !important;
+}
+
+#root .registration-detail-grid {
+  background-color: #EEEEEE !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .registration-detail-field {
+  background-color: #FFFFFF !important;
+}
+
+#root .registration-detail-field span {
+  color: #222222 !important;
+}
+
+#root .registration-detail-field strong {
+  color: #222222 !important;
+}
+
+#root .enroll-page {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-brand img {
+  box-shadow: none !important;
+}
+
+#root .enroll-brand strong {
+  color: #222222 !important;
+}
+
+#root .enroll-brand small {
+  color: #222222 !important;
+}
+
+#root .enroll-header nav a {
+  color: #222222 !important;
+}
+
+#root .enroll-header nav a:hover {
+  color: #222222 !important;
+}
+
+#root .enroll-cta, #root .enroll-button {
+  background-color: #222222 !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-cta:hover, #root .enroll-button:hover {
+  background-color: #222222 !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-hero {
+  background-color: #222222 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-hero:before {
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-eyebrow {
+  color: #777777 !important;
+}
+
+#root .enroll-hero-copy>p:not(.enroll-eyebrow) {
+  color: #777777 !important;
+}
+
+#root .enroll-hero-subtitle {
+  color: #FFFFFF !important;
+}
+
+#root .enroll-hero-image img {
+  filter: none !important;
+}
+
+#root .enroll-button-light {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-button-light:hover {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-button-ghost {
+  background-color: #EEEEEE !important;
+  color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .enroll-button-ghost:hover {
+  background-color: #EEEEEE !important;
+  color: #FFFFFF !important;
+}
+
+#root .enroll-about-copy {
+  color: #222222 !important;
+}
+
+#root .enroll-feature-card {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-feature-card:hover {
+  border-color: #777777 !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-feature-card svg {
+  color: #222222 !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .enroll-feature-card h3 {
+  color: #222222 !important;
+}
+
+#root .enroll-feature-card p {
+  color: #222222 !important;
+}
+
+#root .enroll-steps {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .enroll-steps li {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .enroll-steps li>span {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-steps li p {
+  color: #222222 !important;
+}
+
+#root .enroll-steps li strong {
+  color: #222222 !important;
+}
+
+#root .enroll-signup {
+  background-color: #222222 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+
+#root .enroll-signup .enroll-eyebrow {
+  color: #777777 !important;
+}
+
+#root .enroll-footer {
+  border-color: #EEEEEE !important;
+}
+
+#root .enroll-footer nav a {
+  color: #222222 !important;
+}
+
+#root .enroll-footer nav a:hover {
+  color: #222222 !important;
+}
+
+#root .enroll-footer>span {
+  color: #222222 !important;
+}
+
+#root .enroll-form-intro h1, #root .enroll-form-layout>h1 {
+  color: #222222 !important;
+}
+
+#root .enroll-form-intro>p:not(.enroll-eyebrow) {
+  color: #222222 !important;
+}
+
+#root .enroll-form fieldset {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-form legend {
+  color: #222222 !important;
+}
+
+#root .enroll-form label:not(.enroll-checkbox) {
+  color: #222222 !important;
+}
+
+#root .enroll-form input:not([type=checkbox]), #root .enroll-form select {
+  border-color: #EEEEEE !important;
+}
+
+#root .enroll-form input:not([type=checkbox]):focus, #root .enroll-form select:focus {
+  border-color: #777777 !important;
+  box-shadow: none !important;
+}
+
+#root .enroll-checkbox {
+  color: #222222 !important;
+}
+
+#root .enroll-checkbox input {
+  accent-color: #000000 !important;
+}
+
+#root .enroll-consents {
+  border-color: #777777 !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .enroll-policy-disclosure>summary {
+  color: #222222 !important;
+}
+
+#root .enroll-policy-disclosure>summary::marker {
+  color: #222222 !important;
+}
+
+#root .enroll-policy-disclosure>summary:focus-visible {
+  outline-color: #777777 !important;
+}
+
+#root .enroll-privacy-notice {
+  border-color: #EEEEEE !important;
+  border-left-color: #777777 !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-consent-detail {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-state {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .enroll-success {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .obme-intro-screen {
+  background-color: #222222 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+
+#root .obme-intro-screen:before {
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .obme-intro-orbit {
+  border-color: #EEEEEE !important;
+}
+
+#root .obme-intro-orbit:before {
+  background-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .obme-intro-logo {
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .obme-intro-screen>span {
+  color: #777777 !important;
+}
+
+#root .obme-intro-screen>button {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #FFFFFF !important;
+}
+
+#root .obme-intro-screen>button:hover {
+  background-color: #EEEEEE !important;
+}
+
+@media (prefers-reduced-motion:reduce) {
+#root .obme-intro-screen {
+  background-color: #000000 !important;
+}
+}
+
+:root {
+  --ink: #000000 !important;
+  --muted: #777777 !important;
+  --line: #EEEEEE !important;
+  --paper: #FFFFFF !important;
+  --blue: #000000 !important;
+  --blue-dark: #000000 !important;
+  --soft: #EEEEEE !important;
+}
+
+body {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .public-header {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .brand-mark {
+  background-color: #000000 !important;
+  box-shadow: none !important;
+}
+
+#root .public-header nav a:hover, #root .public-header nav .nav-admin:hover {
+  color: #222222 !important;
+}
+
+#root .page-shell {
+  background-color: #EEEEEE !important;
+}
+
+#root .breadcrumb {
+  color: #222222 !important;
+}
+
+#root .breadcrumb a {
+  color: #222222 !important;
+}
+
+#root .catalog-heading {
+  border-color: #EEEEEE !important;
+}
+
+#root .catalog-heading h1, #root .detail-card h1 {
+  color: #222222 !important;
+}
+
+#root .catalog-heading p {
+  color: #222222 !important;
+}
+
+#root .edition-count {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .edition-count strong {
+  color: #222222 !important;
+}
+
+#root .year-card {
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .year-card:hover, #root .year-card.selected {
+  border-color: #777777 !important;
+  background-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .search-field, #root .filter-bar select {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .answer-card {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+#root .answer-card:hover {
+  border-color: #777777 !important;
+  box-shadow: none !important;
+}
+
+#root .answer-year {
+  color: #222222 !important;
+}
+
+#root .answer-tags span {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .answer-title {
+  color: #222222 !important;
+}
+
+#root .answer-title:hover {
+  color: #222222 !important;
+}
+
+#root .answer-open {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .answer-open:hover {
+  background-color: #EEEEEE !important;
+}
+
+#root .empty-state {
+  border-color: #777777 !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .detail-card {
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .detail-meta span {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .button-dark {
+  background-color: #222222 !important;
+  box-shadow: none !important;
+}
+
+#root .button-dark:hover {
+  background-color: #222222 !important;
+}
+
+#root .button-outline {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .button-outline:hover {
+  background-color: #EEEEEE !important;
+}
+
+#root .login-page {
+  background-color: #EEEEEE !important;
+  background-image: none !important;
+}
+
+#root .login-top {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .login-intro h1 {
+  color: #222222 !important;
+}
+
+#root .login-intro>p:not(.eyebrow) {
+  color: #222222 !important;
+}
+
+#root .auth-card {
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .auth-symbol {
+  background-color: #222222 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#root .form-stack input, #root .form-grid input, #root .form-grid textarea, #root .form-grid select, #root .category-add input {
+  border-color: #EEEEEE !important;
+}
+
+#root .form-stack input:focus, #root .form-grid input:focus, #root .form-grid textarea:focus {
+  border-color: #777777 !important;
+  box-shadow: none !important;
+}
+
+#root .admin-shell {
+  background-color: #EEEEEE !important;
+}
+
+#root .admin-sidebar {
+  background-color: #000000 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#root .admin-brand-row {
+  border-color: #EEEEEE !important;
+}
+
+#root .admin-sidebar .brand-mark {
+  background-color: #EEEEEE !important;
+}
+
+#root .admin-nav-link:hover {
+  background-color: #EEEEEE !important;
+}
+
+#root .admin-nav-link.active {
+  background-color: #EEEEEE !important;
+  color: #FFFFFF !important;
+}
+
+#root .admin-nav-link.active:before {
+  background-color: #EEEEEE !important;
+}
+
+#root .workspace-dot {
+  background-color: #777777 !important;
+}
+
+#root .sidebar-site-link, #root .sidebar-user {
+  border-color: #EEEEEE !important;
+}
+
+#root .avatar-initial {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .admin-main {
+  background-color: #EEEEEE !important;
+}
+
+#root .admin-topbar {
+  background-color: #FFFFFF !important;
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .admin-breadcrumb {
+  color: #222222 !important;
+}
+
+#root .admin-topbar h1 {
+  color: #222222 !important;
+}
+
+#root .secure-indicator {
+  color: #222222 !important;
+}
+
+#root .secure-indicator span {
+  background-color: #777777 !important;
+}
+
+#root .topbar-initial {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .admin-footer {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .welcome-strip, #root .metric-card, #root .surface-card {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+#root .welcome-strip h2 {
+  color: #222222 !important;
+}
+
+#root .welcome-badge {
+  background-color: #EEEEEE !important;
+  border-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .metric-card:hover {
+  box-shadow: none !important;
+}
+
+#root .metric-top {
+  color: #222222 !important;
+}
+
+#root .metric-top svg {
+  color: #222222 !important;
+}
+
+#root .metric-value {
+  color: #222222 !important;
+}
+
+#root .card-heading h3, #root .section-page-heading h2 {
+  color: #222222 !important;
+}
+
+#root .file-tile {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .compact-row {
+  border-color: #EEEEEE !important;
+}
+
+#root .summary-link, #root .text-link {
+  color: #222222 !important;
+}
+
+#root .section-index, #root .admin-breadcrumb, #root .eyebrow {
+  color: #222222 !important;
+}
+
+#root .data-table th {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .data-table td {
+  border-color: #EEEEEE !important;
+}
+
+#root .data-table tbody tr:hover {
+  background-color: #EEEEEE !important;
+}
+
+#root .data-table td strong, #root .table-title strong {
+  color: #222222 !important;
+}
+
+#root .status-published, #root .status-active {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .status-draft {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .registration-filter-grid input:not([type=checkbox]), #root .registration-filter-grid select, #root .registration-status-control select {
+  border-color: #EEEEEE !important;
+}
+
+#root .modal-backdrop {
+  background-color: #777777 !important;
+}
+
+#root .form-modal {
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .upload-control {
+  background-color: #EEEEEE !important;
+  border-color: #777777 !important;
+}
+
+#root .category-chip {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .empty-inline, #root .table-empty {
+  color: #222222 !important;
+}
+
+#root .config-health {
+  border-color: #EEEEEE !important;
+}
+
+@media (max-width:760px) {
+#root .login-top {
+  border-bottom-color: #EEEEEE !important;
+}
+}
+
+@media (max-width:760px) {
+#root .admin-topbar {
+  background-color: #FFFFFF !important;
+}
+}
+
+#root .enroll-menu-toggle {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+@media (max-width:760px) {
+#root .enroll-mobile-menu {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+}
+
+@media (max-width:760px) {
+#root .enroll-home .enroll-header nav.enroll-mobile-menu a {
+  color: #222222 !important;
+}
+}
+
+@media (max-width:760px) {
+#root .enroll-home .enroll-header nav.enroll-mobile-menu a:hover {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+}
+
+#root .calculation-admin-heading {
+  color: #222222 !important;
+}
+
+#root .calculation-question-group {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .calculation-question-group h4 {
+  color: #222222 !important;
+}
+
+#root .document-center {
+  color: #222222 !important;
+}
+
+#root .document-center-intro {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#root .document-center-intro h2 {
+  color: #222222 !important;
+}
+
+#root .document-center-intro p, #root .document-list-heading p, #root .document-config-heading p {
+  color: #222222 !important;
+}
+
+#root .document-encryption {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .document-encryption.is-ready svg {
+  color: #222222 !important;
+}
+
+#root .document-encryption.is-pending {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .document-warning {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .document-tabs {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .document-tabs button {
+  color: #222222 !important;
+}
+
+#root .document-tabs button.selected {
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+  box-shadow: none !important;
+}
+
+#root .document-tabs button b {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .document-list-section {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+#root .document-list-heading h3, #root .document-config-heading h3 {
+  color: #222222 !important;
+}
+
+#root .document-status-filter {
+  color: #222222 !important;
+}
+
+#root .document-status-filter select {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .document-file-icon {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .document-kind-label {
+  color: #222222 !important;
+}
+
+#root .document-item-copy h4 {
+  color: #222222 !important;
+}
+
+#root .document-item-copy>p {
+  color: #222222 !important;
+}
+
+#root .document-metadata, #root .document-file-line {
+  color: #222222 !important;
+}
+
+#root .document-metadata span:not(:last-child)::after {
+  color: #777777 !important;
+}
+
+#root .document-file-line {
+  border-top-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .document-file-line span:last-child {
+  color: #222222 !important;
+}
+
+#root .document-publish-pending {
+  color: #222222 !important;
+}
+
+#root .document-status-draft {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .document-status-published {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .document-status-unpublished {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .button-danger {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .button-danger:hover {
+  background-color: #EEEEEE !important;
+}
+
+#root .document-empty {
+  border-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .document-empty svg {
+  color: #777777 !important;
+}
+
+#root .document-empty strong {
+  color: #222222 !important;
+}
+
+#root .document-config-block {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .document-config-block h4 {
+  color: #222222 !important;
+}
+
+#root .document-config-form input {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .document-config-row {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .document-config-row strong {
+  color: #222222 !important;
+}
+
+#root .document-config-row small {
+  color: #222222 !important;
+}
+
+#root .document-config-state {
+  color: #222222 !important;
+}
+
+#root .document-config-state.active {
+  color: #222222 !important;
+}
+
+#root .document-config-empty {
+  color: #222222 !important;
+}
+
+#root .document-form-note {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .public-document-page {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .public-document-header {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .public-document-brand {
+  color: #222222 !important;
+}
+
+#root .public-document-brand small {
+  color: #222222 !important;
+}
+
+#root .public-document-mark {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .public-document-back {
+  color: #222222 !important;
+}
+
+#root .public-document-title-card {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+#root .public-document-title-card>.section-index {
+  color: #222222 !important;
+}
+
+#root .public-document-title-card h1 {
+  color: #222222 !important;
+}
+
+#root .public-document-meta span {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .public-document-title-card>p {
+  color: #222222 !important;
+}
+
+#root .public-document-file-info {
+  color: #222222 !important;
+}
+
+#root .public-document-file-info span:last-child {
+  color: #222222 !important;
+}
+
+#root .public-document-viewer {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .public-document-viewer-heading {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .public-document-viewer-heading h2 {
+  color: #222222 !important;
+}
+
+#root .public-document-viewer iframe {
+  background-color: #EEEEEE !important;
+}
+
+#root .public-document-download-note {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .public-document-download-note strong {
+  color: #222222 !important;
+}
+
+#root .public-document-download-note span {
+  color: #222222 !important;
+}
+
+#root .public-document-state {
+  color: #222222 !important;
+}
+
+#root .public-document-state h1 {
+  color: #222222 !important;
+}
+
+#root .public-document-state .section-index {
+  color: #222222 !important;
+}
+
+#root .public-document-not-found>svg {
+  color: #777777 !important;
+}
+
+#root .document-loader {
+  border-color: #EEEEEE !important;
+  border-top-color: #777777 !important;
+}
+
+#root .public-document-footer {
+  color: #222222 !important;
+}
+
+#root .document-rbac-controls label {
+  color: #222222 !important;
+}
+
+#root .document-rbac-controls input[type=checkbox] {
+  accent-color: #000000 !important;
+}
+
+#root .edital-page {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .edital-brand small {
+  color: #222222 !important;
+}
+
+#root .edital-header nav {
+  color: #222222 !important;
+}
+
+#root .edital-header nav a:hover, #root .edital-footer a:hover {
+  color: #222222 !important;
+}
+
+#root .edital-header .edital-nav-cta {
+  background-color: #222222 !important;
+  color: #FFFFFF !important;
+}
+
+#root .edital-hero {
+  background-color: #777777 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+
+#root .edital-hero:before {
+  background-image: none !important;
+}
+
+#root .edital-hero-glow {
+  border-color: #777777 !important;
+  box-shadow: none !important;
+}
+
+#root .edital-back {
+  color: #777777 !important;
+}
+
+#root .edital-back:hover {
+  color: #FFFFFF !important;
+}
+
+#root .edital-kicker {
+  color: #777777 !important;
+}
+
+#root .edital-hero h1 span {
+  color: #777777 !important;
+}
+
+#root .edital-hero-title {
+  color: #FFFFFF !important;
+}
+
+#root .edital-hero-summary {
+  color: #777777 !important;
+}
+
+#root .edital-primary-button {
+  background-color: #777777 !important;
+  color: #222222 !important;
+  box-shadow: none !important;
+}
+
+#root .edital-primary-button:hover {
+  background-color: #EEEEEE !important;
+}
+
+#root .edital-free-note {
+  color: #777777 !important;
+}
+
+#root .edital-highlight-card {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .edital-highlight-icon, #root .edital-side-icon {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .edital-highlight-card small {
+  color: #222222 !important;
+}
+
+#root .edital-highlight-card span:not(.edital-highlight-icon) {
+  color: #222222 !important;
+}
+
+#root .edital-side-note {
+  background-color: #EEEEEE !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .edital-side-note p {
+  color: #222222 !important;
+}
+
+#root .edital-side-note>a {
+  color: #222222 !important;
+}
+
+#root .edital-document {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .edital-document-top {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .edital-document-label {
+  color: #222222 !important;
+}
+
+#root .edital-document-top h2 {
+  color: #222222 !important;
+}
+
+#root .edital-document-mark {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .edital-section {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .edital-section-heading>span {
+  color: #777777 !important;
+}
+
+#root .edital-section-heading small {
+  color: #222222 !important;
+}
+
+#root .edital-section-heading h3 {
+  color: #222222 !important;
+}
+
+#root .edital-clause {
+  color: #222222 !important;
+}
+
+#root .edital-clause-number {
+  color: #222222 !important;
+}
+
+#root .edital-clause strong {
+  color: #222222 !important;
+}
+
+#root .edital-inline-link {
+  color: #222222 !important;
+}
+
+#root .edital-objectives li {
+  color: #222222 !important;
+}
+
+#root .edital-objectives li span {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .edital-level-card {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .edital-level-index {
+  color: #FFFFFF !important;
+}
+
+#root .edital-level-card strong {
+  color: #222222 !important;
+}
+
+#root .edital-level-card>span:not(.edital-level-index) {
+  color: #222222 !important;
+}
+
+#root .edital-level-card small {
+  color: #222222 !important;
+}
+
+#root .edital-award-item {
+  border-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .edital-award-medal {
+  color: #FFFFFF !important;
+  background-color: #777777 !important;
+}
+
+#root .medal-2 {
+  background-color: #222222 !important;
+}
+
+#root .medal-3 {
+  background-color: #777777 !important;
+}
+
+#root .medal-4 {
+  background-color: #777777 !important;
+}
+
+#root .medal-5 {
+  background-color: #777777 !important;
+}
+
+#root .edital-document-footer {
+  color: #222222 !important;
+}
+
+#root .edital-document-footer i {
+  color: #777777 !important;
+}
+
+#root .edital-document-footer a {
+  color: #222222 !important;
+}
+
+#root .edital-bottom-cta {
+  background-color: #EEEEEE !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .edital-bottom-cta span {
+  color: #222222 !important;
+}
+
+#root .edital-bottom-cta h2 {
+  color: #222222 !important;
+}
+
+#root .edital-bottom-cta p {
+  color: #222222 !important;
+}
+
+#root .edital-footer {
+  border-top-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .edital-footer span {
+  color: #777777 !important;
+}
+
+#root .edital-footer a:hover {
+  color: #222222 !important;
+}
+
+#root .exam-page {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .exam-header {
+  background-color: #FFFFFF !important;
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .exam-brand img {
+  background-color: #000000 !important;
+}
+
+#root .exam-brand small {
+  color: #222222 !important;
+}
+
+#root .exam-clock {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .exam-clock small {
+  color: #222222 !important;
+}
+
+#root .exam-clock strong {
+  color: #222222 !important;
+}
+
+#root .exam-clock-low {
+  border-color: #777777 !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .exam-clock-low strong {
+  color: #222222 !important;
+}
+
+#root .exam-card {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .exam-entry>p:not(.exam-kicker), #root .exam-finished>p:not(.exam-kicker) {
+  color: #222222 !important;
+}
+
+#root .exam-kicker {
+  color: #222222 !important;
+}
+
+#root .exam-notice {
+  border-left-color: #777777 !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .exam-form label {
+  color: #222222 !important;
+}
+
+#root .exam-form input {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .exam-primary, #root .exam-secondary {
+  border-color: #000000 !important;
+}
+
+#root .exam-primary {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .exam-primary:hover {
+  background-color: #222222 !important;
+}
+
+#root .exam-secondary {
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+  border-color: #777777 !important;
+}
+
+#root .exam-secondary:hover {
+  background-color: #EEEEEE !important;
+}
+
+#root .exam-error {
+  border-color: #777777 !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .exam-workspace {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .exam-topline {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .exam-save-state {
+  color: #222222 !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .exam-workspace>.exam-notice button {
+  color: #222222 !important;
+}
+
+#root .exam-progress>div:first-child {
+  color: #222222 !important;
+}
+
+#root .exam-progress-track {
+  background-color: #EEEEEE !important;
+}
+
+#root .exam-progress-track span {
+  background-color: #222222 !important;
+}
+
+#root .exam-question-nav button {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .exam-question-nav button.answered {
+  background-color: #EEEEEE !important;
+  border-color: #777777 !important;
+  color: #222222 !important;
+}
+
+#root .exam-question-nav button.selected {
+  background-color: #000000 !important;
+  border-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+#root .exam-question-card {
+  border-color: #EEEEEE !important;
+}
+
+#root .exam-question-label {
+  color: #222222 !important;
+}
+
+#root .exam-question-card h2 {
+  color: #222222 !important;
+}
+
+#root .exam-option {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .exam-option:hover {
+  border-color: #777777 !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .exam-option.chosen {
+  border-color: #777777 !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .exam-option input {
+  accent-color: #000000 !important;
+}
+
+#root .exam-option-letter {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .exam-question-actions {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .exam-submit-row {
+  border-top-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .exam-footer {
+  border-top-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+@media print {
+body:after {
+  color: #222222 !important;
+}
+}
+
+#root .exam-preview-options {
+  color: #222222 !important;
+}
+
+#root .exam-preview-options li {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .exam-preview-hint {
+  border-left-color: #777777 !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .exam-calculations {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .exam-calculations p:not(.exam-question-label) {
+  color: #222222 !important;
+}
+
+#root .exam-file-picker {
+  border-color: #777777 !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .exam-selected-files, #root .exam-calculation-list {
+  color: #222222 !important;
+}
+
+#root .exam-selected-files span, #root .exam-calculation-list li {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .exam-calculation-actions {
+  color: #222222 !important;
+}
+
+#root .exam-question-calculations {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .exam-question-calculations h3 {
+  color: #222222 !important;
+}
+
+#root .exam-question-calculations p:not(.exam-question-label) {
+  color: #222222 !important;
+}
+
+#root .exam-calculation-count {
+  color: #222222 !important;
+}
+
+#root .exam-selected-files li {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+}
+
+#root .exam-legacy-calculations {
+  color: #222222 !important;
+}
+
+#root .exam-locked-answer-note {
+  border-left-color: #777777 !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .participant-portal-shell {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .participant-portal-header {
+  border-bottom-color: #EEEEEE !important;
+}
+
+#root .portal-logout {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .portal-overline {
+  color: #222222 !important;
+}
+
+#root .portal-overline svg {
+  color: #222222 !important;
+}
+
+#root .portal-card, #root .portal-result-card {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+  box-shadow: none !important;
+}
+
+#root .portal-icon {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-card>p, #root .portal-result-top p {
+  color: #222222 !important;
+}
+
+#root .portal-privacy-note {
+  background-color: #EEEEEE !important;
+  border-left-color: #777777 !important;
+}
+
+#root .portal-back-link {
+  color: #222222 !important;
+}
+
+#root .portal-result-card {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+}
+
+#root .portal-medal {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-medal.gold {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-medal.silver {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-medal.bronze {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-medal.honorable {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-medal.participation {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-score-strip {
+  border-top-color: #EEEEEE !important;
+}
+
+#root .portal-score-strip>span {
+  color: #222222 !important;
+}
+
+#root .portal-score-strip>strong {
+  color: #222222 !important;
+}
+
+#root .portal-score-strip small {
+  color: #222222 !important;
+}
+
+#root .portal-status-ok {
+  color: #222222 !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .portal-correction-stats div {
+  border-color: #EEEEEE !important;
+}
+
+#root .portal-correction-stats strong {
+  color: #222222 !important;
+}
+
+#root .portal-correction-stats span {
+  color: #222222 !important;
+}
+
+#root .portal-question {
+  border-color: #EEEEEE !important;
+}
+
+#root .portal-question>span:first-child {
+  color: #222222 !important;
+}
+
+#root .portal-question>span:nth-child(2) {
+  color: #222222 !important;
+}
+
+#root .portal-question i {
+  color: #777777 !important;
+}
+
+#root .portal-question.correct>b {
+  color: #222222 !important;
+}
+
+#root .portal-question.incorrect>b {
+  color: #222222 !important;
+}
+
+#root .portal-question.unanswered>b {
+  color: #222222 !important;
+}
+
+#root .portal-no-attempt {
+  background-color: #EEEEEE !important;
+}
+
+#root .portal-lessons-state {
+  color: #222222 !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .participant-portal-footer {
+  border-top-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-reset-secret {
+  background-color: #FFFFFF !important;
+}
+
+#root .portal-reset-secret code {
+  background-color: #EEEEEE !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .portal-reset-secret p {
+  color: #222222 !important;
+}
+
+#root .portal-permission-controls input {
+  accent-color: #000000 !important;
+}
+
+#root .portal-permission-note {
+  color: #222222 !important;
+}
+
+#root .portal-permission-note p {
+  color: #222222 !important;
+}
+
+#root .portal-account-table .table-subline {
+  color: #222222 !important;
+}
+
+#root .portal-forgot-password {
+  color: #222222 !important;
+}
+
+#root .portal-forgot-password:hover {
+  color: #222222 !important;
+}
+
+#root .portal-forgot-password:focus-visible {
+  outline-color: #777777 !important;
+}
+
+#root .portal-password-help {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-password-help strong {
+  color: #222222 !important;
+}
+
+#root .portal-first-access-window {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+}
+
+#root .portal-first-access-window strong {
+  color: #222222 !important;
+}
+
+#root .proof-editor-heading p {
+  color: #222222 !important;
+}
+
+#root .proof-meta-grid label {
+  color: #222222 !important;
+}
+
+#root .proof-meta-grid input, #root .proof-meta-grid select, #root .proof-meta-grid textarea, #root .word-toolbar select {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+}
+
+#root .word-editor-title span:last-child {
+  color: #222222 !important;
+}
+
+#root .word-toolbar {
+  border-color: #EEEEEE !important;
+  background-color: #EEEEEE !important;
+}
+
+#root .word-toolbar button {
+  color: #222222 !important;
+}
+
+#root .word-toolbar button:hover {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+}
+
+#root .toolbar-separator {
+  border-left-color: #EEEEEE !important;
+}
+
+#root .word-page {
+  border-color: #EEEEEE !important;
+  background-color: #FFFFFF !important;
+  color: #222222 !important;
+  box-shadow: none !important;
+}
+
+#root .word-page:focus {
+  border-color: #777777 !important;
+}
+
+#root .word-page:empty:before {
+  color: #777777 !important;
+}
+
+#root .word-page blockquote {
+  border-left-color: #777777 !important;
+  color: #222222 !important;
+}
+
+#root .word-editor-footnote {
+  color: #222222 !important;
+}
+
+#root .proof-editor-actions>span {
+  color: #222222 !important;
+}
+
+/* Identidade institucional OBME: preto, branco e cinzas; estrutura e comportamento permanecem intactos. */
+:root {
+  color-scheme: light;
+  --ink: #000000;
+  --muted: #777777;
+  --line: #EEEEEE;
+  --paper: #FFFFFF;
+  --white: #FFFFFF;
+  --blue: #000000;
+  --blue-dark: #000000;
+  --soft: #EEEEEE;
+  --green: #222222;
+  --red: #222222;
+  --amber: #777777;
+}
+html, body, #root { background-color: #FFFFFF !important; color: #222222 !important; }
+#root :where(*) { accent-color: #000000; }
+#root :where(a, button, input, select, textarea):focus-visible { outline: 2px solid #000000 !important; outline-offset: 3px; }
+#root ::selection { background: #EEEEEE !important; color: #000000 !important; }
+
+/* Cabeçalhos claros e superfícies editoriais. */
+#root :is(.enroll-header, .public-header, .edital-header, .exam-header, .participant-portal-header, .login-top, .admin-topbar, .public-document-header) {
+  background-color: #FFFFFF !important;
+  border-color: #EEEEEE !important;
+}
+#root :is(.enroll-page, .catalog-page, .detail-page, .login-page, .admin-shell, .admin-main, .exam-page, .participant-portal-shell, .public-document-page, .edital-page) {
+  background-color: #FFFFFF !important;
+}
+#root :is(.enroll-hero, .edital-hero) {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #000000 !important;
+}
+#root .enroll-hero::before, #root .edital-hero::before { display: none !important; }
+#root :is(.enroll-hero h1, .edital-hero h1, .edital-hero-title, .edital-hero-summary, .edital-back) { color: #000000 !important; }
+#root :is(.enroll-hero-copy > p:not(.enroll-eyebrow), .edital-free-note) { color: #777777 !important; }
+#root :is(.enroll-eyebrow, .edital-kicker) { color: #777777 !important; }
+#root .enroll-home .enroll-hero-image img { animation: none !important; filter: none !important; border-radius: 0 !important; }
+#root .enroll-home .enroll-hero-actions .enroll-button { animation: none !important; }
+
+/* Ações primárias pretas, com texto branco; controles secundários preservam sua função. */
+#root :is(.button-dark, .button-primary, .enroll-cta, .enroll-button, .exam-primary, .edital-primary-button, .edital-header .edital-nav-cta) {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: #000000 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  animation: none !important;
+  transform: none;
+}
+#root :is(.button-dark, .button-primary, .enroll-cta, .enroll-button, .exam-primary, .edital-primary-button, .edital-header .edital-nav-cta):hover {
+  background-color: #222222 !important;
+  color: #FFFFFF !important;
+}
+#root :is(.button-outline, .exam-secondary, .portal-logout) { background-color: #FFFFFF !important; color: #000000 !important; border-color: #777777 !important; }
+#root :is(.button, .enroll-cta, .enroll-button, .exam-primary, .exam-secondary, .edital-primary-button, .edital-nav-cta) { border-radius: 2px !important; }
+#root .exam-question-nav button.selected { background: #000000 !important; border-color: #000000 !important; color: #FFFFFF !important; }
+#root .exam-question-nav button.answered { background: #EEEEEE !important; border-color: #777777 !important; color: #222222 !important; }
+#root .exam-option.chosen { background: #EEEEEE !important; border-color: #000000 !important; color: #000000 !important; }
+#root .document-tabs button.selected { background: #000000 !important; color: #FFFFFF !important; box-shadow: none !important; }
+#root .document-tabs button.selected b { background: #222222 !important; color: #FFFFFF !important; }
+#root .mode-option.selected { border-color: #000000 !important; background: #EEEEEE !important; }
+#root .mode-option.selected .radio-dot { border-color: #000000 !important; }
+
+/* Menos arredondamento e sem sombras coloridas ou decorativas. */
+#root :is(.auth-card, .surface-card, .metric-card, .welcome-strip, .form-modal, .edital-highlight-card, .edital-side-note, .edital-document, .edital-level-card, .edital-bottom-cta, .portal-card, .portal-result-card, .exam-card, .exam-workspace, .exam-question-card, .exam-calculations, .exam-question-calculations, .document-center-intro, .document-list-section, .public-document-title-card, .public-document-viewer) {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  border-color: #EEEEEE !important;
+}
+#root :is(.enroll-feature-card, .year-card, .answer-card, .document-center-intro, .document-list-section, .edital-highlight-card, .edital-document, .exam-card, .exam-workspace, .portal-card, .portal-result-card, .public-document-title-card) { background-color: #FFFFFF !important; }
+#root :is(.enroll-signup, .landing-brand-panel, .admin-sidebar) { background: #000000 !important; color: #FFFFFF !important; }
+#root .admin-sidebar :is(a, button, strong, small, span, svg) { color: #FFFFFF !important; }
+#root .admin-sidebar .admin-nav-link.active { background: #222222 !important; color: #FFFFFF !important; }
+#root .admin-sidebar .admin-nav-link.active::before { background: #FFFFFF !important; }
+
+/* Rodapés pretos e em largura integral; conteúdo e links originais são preservados. */
+#root :is(.site-footer, .enroll-footer, .edital-footer, .exam-footer, .participant-portal-footer, .admin-footer) {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 22px max(24px, calc((100% - 1192px) / 2)) !important;
+  min-height: 72px;
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  border-color: #222222 !important;
+}
+#root :is(.site-footer, .enroll-footer, .edital-footer, .exam-footer, .participant-portal-footer, .admin-footer) * { color: #FFFFFF !important; border-color: #222222 !important; }
+#root :is(.site-footer strong, .site-footer span, .enroll-footer small, .edital-footer span, .exam-footer span) { color: #EEEEEE !important; }
+@media (max-width: 760px) {
+  #root :is(.site-footer, .enroll-footer, .edital-footer, .exam-footer, .participant-portal-footer, .admin-footer) { padding: 18px !important; }
+}
+
+/* Os tons cinza, além dos rótulos originais, mantêm a distinção de estados sem recorrer à cor. */
+#root :is(.status-pill, .document-status-draft, .document-status-published, .document-status-unpublished, .portal-medal, .portal-status-ok, .exam-save-state, .exam-error, .exam-notice, .exam-locked-answer-note, .alert, .enroll-alert, .enroll-success, .document-warning, .document-encryption, .document-form-note, .portal-first-access-window, .portal-password-help, .portal-privacy-note) {
+  background-color: #EEEEEE !important;
+  color: #222222 !important;
+  border-color: #777777 !important;
+}
+#root :is(.bg-blue-600, .bg-blue-700) { background-color: #000000 !important; background-image: none !important; }
+#root .bg-red-100 { background-color: #EEEEEE !important; }
+#root .text-red-500, #root .text-slate-700 { color: #222222 !important; }
+#root .text-slate-600 { color: #777777 !important; }
+#root .text-slate-900 { color: #000000 !important; }
+#root :is(.from-slate-50, .to-slate-100) { background-image: none !important; }

@@ -11,6 +11,9 @@ import { HomeInstitutional, PrivacyPage, RegistrationPage, TermsPage } from "./p
 import EditalPage from "@/pages/EditalPage";
 import ExamPage from "@/pages/ExamPage";
 import ExamResultsAdmin from "@/pages/ExamResultsAdmin";
+import DocumentCenterPage from "@/pages/DocumentCenterPage";
+import PublicDocumentsPage from "@/pages/PublicDocumentsPage";
+import ParticipantPortalPage from "@/pages/ParticipantPortalPage";
 import { getSeoMetadata, SEO_ORIGIN } from "../../shared/seo";
 
 function SyncRouteMetadata() {
@@ -64,6 +67,10 @@ function Router({ initialPath }: { initialPath?: string }) {
       <Route path="/" component={HomeInstitutional} />
       <Route path="/inscricao" component={RegistrationPage} />
       <Route path="/obme/edital" component={EditalPage} />
+      <Route path="/obme/plataforma/portal/" component={ParticipantPortalPage} />
+      <Route path="/obme/plataforma/portal" component={ParticipantPortalPage} />
+      <Route path="/obme/:edition/gabaritos/:level">{(params) => <PublicDocumentsPage kind="answer_key" editionSlug={params.edition} levelSlug={params.level} />}</Route>
+      <Route path="/obme/:edition/:level">{(params) => <PublicDocumentsPage kind="proof" editionSlug={params.edition} levelSlug={params.level} />}</Route>
       <Route path="/obme/prova/nivel/:level" component={ExamPage} />
       <Route path="/privacidade" component={PrivacyPage} />
       <Route path="/termos" component={TermsPage} />
@@ -74,6 +81,9 @@ function Router({ initialPath }: { initialPath?: string }) {
       <Route path="/admin" component={AdminPage} />
       <Route path="/admin/obme/banca" component={AdminPage} />
       <Route path="/admin/obme/gabaritos" component={AdminPage} />
+      <Route path="/admin/obme/documentos" component={AdminPage} />
+      <Route path="/admin/obme/documentos/fase-de-prova" component={AdminPage} />
+      <Route path="/admin/obme/portal" component={AdminPage} />
       <Route path="/admin/obme/inscricoes" component={AdminPage} />
       <Route path="/admin/obme/resultados" component={AdminPage} />
       <Route path="/admin/ptpivation/567890/inscricao" component={AdminPage} />

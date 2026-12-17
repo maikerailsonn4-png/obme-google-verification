@@ -23,7 +23,7 @@ const publicPages: Record<string, SeoMetadata> = {
   },
   "/obme/edital": {
     title: "Edital OBME 2026 | Olimpíada de Matemática e Exatas",
-    description: "Leia o Edital nº 11/2026 da OBME: público-alvo, níveis, inscrições, cronograma, provas e critérios de participação.",
+    description: "Leia o Edital nº 02/2026 da 2ª edição da OBME: regras, níveis, período de inscrições, cronograma de provas e premiações.",
     path: "/obme/edital",
     keywords: "edital OBME, edital olimpíada de matemática, OBME 2026, prova de matemática, olimpíada estudantil",
     robots: "index,follow",
@@ -57,8 +57,25 @@ export const SEO_PRERENDER_PATHS = SEO_ROUTES;
 
 export function getSeoMetadata(pathname: string): SeoMetadata {
   const normalized = pathname.replace(/\/$/, "") || "/";
+  if (normalized === "/obme/plataforma/portal") {
+    return { title: "Portal do participante | OBME", description: "Acesso privado aos resultados OBME.", path: "/obme/plataforma/portal/", keywords: "OBME, portal do participante", robots: "noindex,nofollow" };
+  }
   const exact = publicPages[normalized];
   if (exact) return exact;
+
+  const documentRoute = normalized.match(/^\/obme\/([a-z0-9-]{1,120})\/(gabaritos\/)?([a-z0-9-]{1,120})$/);
+  if (documentRoute) {
+    const edition = documentRoute[1].replace(/-/g, " ");
+    const level = documentRoute[3].replace(/-/g, " ");
+    const kind = documentRoute[2] ? "Gabarito" : "Prova";
+    return {
+      title: `${kind} ${level} | OBME ${edition}`,
+      description: `Material oficial publicado da OBME — ${kind.toLowerCase()} ${level}, ${edition}.`,
+      path: normalized,
+      keywords: `OBME, ${kind.toLowerCase()}, ${level}, ${edition}, matemática`,
+      robots: "noindex,follow",
+    };
+  }
 
   return {
     title: "Página não encontrada | OBME",

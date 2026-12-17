@@ -4,5 +4,11 @@
     "src/index.ts": {
       "includeFiles": "dist/**"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/admin/obme/documentos/fase-de-prova",
+      "destination": "/admin/obme/documentos"
+    }
+  ]
 }

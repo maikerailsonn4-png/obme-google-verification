@@ -5,7 +5,7 @@ import { OBME_TERMS_VERSION_LABEL } from "../../../shared/obmePrivacy";
 
 const LOGO = "/assets/obme-logo.jpg";
 
-type EnrollmentOptions = { enabled: boolean; privacyNotice: string; schoolLevels: string[]; formToken: string };
+type EnrollmentOptions = { enabled: boolean; windowState?: "scheduled" | "open" | "closed"; opensAt?: number; closesAt?: number; editionSlug?: string; privacyNotice: string; schoolLevels: string[]; formToken: string };
 type RegistrationResult = { protocol: string; receivedAt: string; status: string };
 type RegistrationPayload = {
   fullName: string; birthDate: string; schoolName: string; schoolLevel: string;
@@ -158,9 +158,9 @@ export function RegistrationPage() {
     finally { setSubmitting(false); }
   }
 
-  return <div className="enroll-page enroll-registration"><header className="enroll-header enroll-registration-header"><EnrollBrand /><Link className="enroll-answer-link" href="/">Voltar ao início</Link></header><main className="enroll-form-layout"><div className="enroll-form-intro"><p className="enroll-eyebrow">OBME · INSCRIÇÕES</p><h1>Inscrição na Olimpíada</h1><p>Preencha seus dados para enviar seu cadastro.</p></div>
+  return <div className="enroll-page enroll-registration"><header className="enroll-header enroll-registration-header"><EnrollBrand /><Link className="enroll-answer-link" href="/">Voltar ao início</Link></header><main className="enroll-form-layout"><div className="enroll-form-intro"><p className="enroll-eyebrow">OBME · INSCRIÇÕES</p><h1>Inscrição na Olimpíada</h1><p>Inscrições da 2ª edição · de 20/12/2026 a 01/02/2027.</p></div>
     {loadingOptions ? <p className="enroll-state" role="status" aria-live="polite">Carregando opções de inscrição…</p> : optionsError ? <div className="enroll-alert" role="alert"><strong>Não foi possível carregar as opções de inscrição.</strong><p>{optionsError}</p></div> : success ? <section className="enroll-success" role="status" aria-live="polite"><h2>INSCRIÇÃO RECEBIDA!</h2><p>Sua inscrição na OBME foi registrada com sucesso.</p><p>Guarde seu protocolo para futuras consultas.</p><dl><dt>Participante</dt><dd>{success.fullName}</dd><dt>Protocolo</dt><dd>{success.protocol}</dd><dt>Data da inscrição</dt><dd>{new Date(success.receivedAt).toLocaleString("pt-BR")}</dd><dt>Status</dt><dd>{success.status === "received" ? "Recebida" : success.status}</dd></dl></section> : <>
-      {options && !options.enabled && <p className="enroll-state" role="status">As inscrições não estão disponíveis no momento.</p>}
+      {options && !options.enabled && <p className="enroll-state" role="status">{options.windowState === "scheduled" ? "As inscrições da 2ª edição abrem em 19/12/2026 às 23h59min59s, horário de Brasília." : options.windowState === "closed" ? "O período de inscrições da 2ª edição foi encerrado." : "As inscrições não estão disponíveis no momento."}</p>}
       {error && <div className="enroll-alert" role="alert">{error}</div>}
       <form className="enroll-form" onSubmit={submit} aria-label="Formulário de inscrição">
         <fieldset disabled={!options?.enabled || submitting}><legend>Dados do participante</legend>

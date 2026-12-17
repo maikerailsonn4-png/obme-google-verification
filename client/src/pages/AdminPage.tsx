@@ -8,26 +8,35 @@ import { Link, useLocation } from "wouter";
 import { api, formatDate, patchJson, postJson, roleLabel, type Answer, type Category, type ObmeUser, type SiteMode } from "@/lib/obme-api";
 import RegistrationAdminView from "@/pages/RegistrationAdminView";
 import ExamResultsAdmin from "@/pages/ExamResultsAdmin";
+import DocumentCenterPage from "@/pages/DocumentCenterPage";
+import ProofEditorPage from "@/pages/ProofEditorPage";
+import PortalAccountsAdmin from "@/pages/PortalAccountsAdmin";
 import { DEFAULT_OBME_PRIVACY_NOTICE, OBME_PRIVACY_CHANNEL } from "../../../shared/obmePrivacy";
 
 const nav = [
   { label: "Visão geral", href: "/admin", icon: Gauge, roles: ["rm_vision", "admin"] },
   { label: "Publicações", href: "/admin/obme/banca", icon: FileText, roles: ["rm_vision", "admin", "banca"] },
+  { label: "Provas e gabaritos", href: "/admin/obme/documentos", icon: FolderKanban, roles: ["rm_vision", "banca"] },
+  { label: "Elaborar prova", href: "/admin/obme/documentos/fase-de-prova", icon: FileText, roles: ["rm_vision", "banca"] },
   { label: "Gabaritos", href: "/admin/obme/gabaritos", icon: BookOpen, roles: ["rm_vision", "admin"] },
   { label: "Categorias", href: "/admin/obme/gabaritos", icon: Layers3, roles: ["rm_vision", "admin"] },
   { label: "Inscrições", href: "/admin/ptpivation/567890/inscricao", icon: Users, roles: ["rm_vision", "admin"] },
   { label: "Resultados das provas", href: "/admin/obme/resultados", icon: ClipboardList, roles: ["rm_vision", "admin"] },
+  { label: "Contas do portal", href: "/admin/obme/portal", icon: Users, roles: ["rm_vision"] },
   { label: "Usuários", href: "/admin/usuarios", icon: Users, roles: ["rm_vision"] },
   { label: "Segurança", href: "/admin/seguranca", icon: Shield, roles: ["rm_vision"] },
   { label: "Configurações", href: "/admin/configuracoes", icon: Settings2, roles: ["rm_vision"] },
 ];
 
 function routeTitle(path: string, role: string) {
+  if (path === "/admin/obme/documentos/fase-de-prova") return "Elaboração de prova";
   if (path.includes("/usuarios")) return "Gerenciamento de usuários";
   if (path.includes("/configuracoes")) return "Configurações do sistema";
   if (path.includes("/seguranca")) return "Segurança e atividades";
   if (path.includes("/inscricoes") || path === "/admin/ptpivation/567890/inscricao") return "Gerenciamento de inscrições";
   if (path.includes("/resultados")) return "Central de Resultados";
+  if (path.includes("/portal")) return "Contas do portal de participantes";
+  if (path.includes("/documentos")) return "Provas e gabaritos";
   if (path.includes("/gabaritos")) return "Gabaritos e categorias";
   if (path.includes("/banca")) return role === "banca" ? "Central de publicação" : "Publicações OBME";
   return "Visão geral";
@@ -43,25 +52,27 @@ export default function AdminPage() {
     api<{ user: ObmeUser | null }>("/api/obme/me").then((result) => {
       if (!result.user) { setLocation("/login"); return; }
       setUser(result.user);
+      if (result.user.role === "participant") setLocation("/obme/plataforma/portal/");
     }).catch((error: Error) => { setErr(error.message); }).finally(() => setLoaded(true));
   }, [setLocation]);
   const logout = async () => { try { await postJson("/api/obme/logout", {}); } finally { setLocation("/login"); } };
   if (!loaded) return <div className="app-loading"><span className="loader-mark">Σ</span><span>Preparando a central de controle</span></div>;
   if (!user) return <div className="app-loading"><span>{err || "Redirecionando para autenticação…"}</span><Link href="/login">Ir para o login</Link></div>;
+  if (user.role === "participant") return <div className="app-loading"><span>Esta é uma conta de participante.</span><Link href="/obme/plataforma/portal/">Abrir meu portal</Link></div>;
   if (user.mustChangePassword) return <ForcePasswordChange user={user} onDone={() => setUser({ ...user, mustChangePassword: false })} />;
   const title = routeTitle(path, user.role);
   return <div className="admin-shell">
     <aside className={`admin-sidebar ${menuOpen ? "open" : ""}`}>
-      <div className="admin-brand-row"><Link href="/" className="brand brand-compact"><span className="brand-mark"><img src="/assets/obme-logo.jpg" alt="" /></span><span className="brand-text"><strong>OBME</strong><small>Central administrativa</small></span></Link><button className="sidebar-close mobile-only" onClick={() => setMenuOpen(false)} aria-label="Fechar menu"><X size={18} /></button></div>
+      <div className="admin-brand-row"><Link href="/admin" className="brand brand-compact"><span className="brand-mark"><img src="/assets/obme-logo.jpg" alt="" /></span><span className="brand-text"><strong>OBME</strong><small>Central administrativa</small></span></Link><button className="sidebar-close mobile-only" onClick={() => setMenuOpen(false)} aria-label="Fechar menu"><X size={18} /></button></div>
       <div className="workspace-label"><span className="workspace-dot" /> RM VISION · ADMINISTRAÇÃO</div>
       <nav className="admin-nav" aria-label="Menu administrativo">
-        {nav.filter((item) => item.roles.includes(user.role)).map(({ label, href, icon: Icon }) => <Link key={label} href={href} className={`admin-nav-link ${path === href || (href === "/admin/ptpivation/567890/inscricao" && path === "/admin/obme/inscricoes") || (href !== "/admin" && path.startsWith(href)) ? "active" : ""}`} onClick={() => setMenuOpen(false)}><Icon size={17} strokeWidth={1.8} /><span>{label}</span>{label === "Publicações" && user.role === "banca" && <span className="nav-arrow"><ArrowRight size={14} /></span>}</Link>)}
+        {nav.filter((item) => item.roles.includes(user.role) && (item.href !== "/admin/obme/documentos" && item.href !== "/admin/obme/documentos/fase-de-prova" || user.role === "rm_vision" || user.permissions.documentsAccess === true)).map(({ label, href, icon: Icon }) => <Link key={label} href={href} className={`admin-nav-link ${path === href || (href === "/admin/ptpivation/567890/inscricao" && path === "/admin/obme/inscricoes") || (href !== "/admin" && path.startsWith(href) && href !== "/admin/obme/documentos") ? "active" : ""}`} onClick={() => setMenuOpen(false)}><Icon size={17} strokeWidth={1.8} /><span>{label}</span>{label === "Publicações" && user.role === "banca" && <span className="nav-arrow"><ArrowRight size={14} /></span>}</Link>)}
       </nav>
       <div className="sidebar-bottom"><Link href="/" className="sidebar-site-link"><span>Visualizar site</span><ArrowRight size={14} /></Link><div className="sidebar-user"><div className="avatar-initial">{user.name.slice(0, 1).toUpperCase()}</div><div className="sidebar-user-copy"><strong>{user.name}</strong><span>{roleLabel(user.role)}</span></div><button title="Sair" aria-label="Sair" onClick={logout} className="logout-button"><LogOut size={16} /></button></div><div className="admin-credit">Desenvolvido por RM VISION</div></div>
     </aside>
     {menuOpen && <button className="sidebar-backdrop mobile-only" aria-label="Fechar menu" onClick={() => setMenuOpen(false)} />}
     <main className="admin-main"><header className="admin-topbar"><button className="menu-toggle mobile-only" onClick={() => setMenuOpen(true)} aria-label="Abrir menu"><span /><span /><span /></button><div><span className="admin-breadcrumb">CENTRAL DE CONTROLE <span>/</span> {title.toUpperCase()}</span><h1>{title}</h1></div><div className="topbar-right"><span className="secure-indicator"><span /> Sessão segura</span><div className="topbar-initial">{user.name.slice(0, 1).toUpperCase()}</div></div></header><div className="admin-content">
-      {path.includes("/usuarios") && user.role === "rm_vision" ? <UsersView /> : path.includes("/configuracoes") && user.role === "rm_vision" ? <SettingsView /> : path.includes("/seguranca") && user.role === "rm_vision" ? <SecurityView /> : path.includes("/resultados") && user.role !== "banca" ? <ExamResultsAdmin /> : (path.includes("/inscricoes") || path === "/admin/ptpivation/567890/inscricao") && user.role !== "banca" ? <RegistrationAdminView /> : path.includes("/gabaritos") ? <AnswersView user={user} /> : path.includes("/banca") || user.role === "banca" ? <AnswersView user={user} /> : <Overview user={user} />}
+      {path.includes("/documentos") ? user.role === "rm_vision" || (user.role === "banca" && user.permissions.documentsAccess === true) ? path === "/admin/obme/documentos/fase-de-prova" ? <ProofEditorPage user={user} /> : <DocumentCenterPage user={user} /> : <div className="surface-card"><h2>Acesso não autorizado</h2><p>RM VISION precisa conceder acesso à central documental.</p></div> : path.includes("/portal") && user.role === "rm_vision" ? <PortalAccountsAdmin /> : path.includes("/usuarios") && user.role === "rm_vision" ? <UsersView /> : path.includes("/configuracoes") && user.role === "rm_vision" ? <SettingsView /> : path.includes("/seguranca") && user.role === "rm_vision" ? <SecurityView /> : path.includes("/resultados") && user.role !== "banca" ? <ExamResultsAdmin /> : (path.includes("/inscricoes") || path === "/admin/ptpivation/567890/inscricao") && user.role !== "banca" ? <RegistrationAdminView /> : path.includes("/gabaritos") ? <AnswersView user={user} /> : path.includes("/banca") || user.role === "banca" ? <AnswersView user={user} /> : <Overview user={user} />}
     </div><footer className="admin-footer"><span>© OBME — Todos os direitos reservados.</span><span>Desenvolvido por RM VISION. · Todos os direitos do site reservados à RM VISION / OBME.</span></footer></main>
   </div>;
 }
@@ -156,9 +167,16 @@ function UsersView() {
   useEffect(() => { void refresh(); }, []);
   const create = async (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); setError(""); const data = new FormData(event.currentTarget); try { await postJson("/api/obme/admin/users", { fullName: data.get("fullName"), email: data.get("email"), role: data.get("role"), password: data.get("password") }); setShowForm(false); setNotice("Conta criada. O usuário entra com o e-mail e a senha definidos."); await refresh(); } catch (e) { setError((e as Error).message); } };
   const changeStatus = async (target: ObmeUser) => { const status = target.status === "active" ? "blocked" : "active"; if (!window.confirm(`${status === "blocked" ? "Bloquear" : "Desbloquear"} ${target.name}?`)) return; try { await patchJson(`/api/obme/admin/users/${target.id}`, { status }); await refresh(); } catch (e) { setError((e as Error).message); } };
+  const changeDocumentPermission = async (target: ObmeUser, key: "documentsAccess" | "documentsPublish", value: boolean) => {
+    const documentPermissions = { documentsAccess: target.permissions.documentsAccess === true, documentsPublish: target.permissions.documentsPublish === true, [key]: value };
+    if (!documentPermissions.documentsAccess) documentPermissions.documentsPublish = false;
+    setError("");
+    try { await patchJson(`/api/obme/admin/users/${target.id}`, { documentPermissions }); setNotice("Permissões da Central de Provas e Gabaritos atualizadas."); await refresh(); }
+    catch (e) { setError((e as Error).message); }
+  };
   return <><div className="section-page-heading"><div><span className="section-index">ACESSO À PLATAFORMA</span><h2>Gerenciamento de usuários</h2><p>Cadastre e controle as contas da Banca e dos administradores operacionais.</p></div><button className="button button-dark" onClick={() => setShowForm(!showForm)}><Plus size={17} /> Cadastrar usuário</button></div>{error && <div className="alert alert-error">{error}</div>}{notice && <div className="alert alert-warning">{notice}<button onClick={() => setNotice("")}><X size={15} /></button></div>}
     {showForm && <section className="surface-card user-create-card"><div className="card-heading"><div><span className="section-index">NOVA CONTA</span><h3>Dados do usuário</h3></div><button className="icon-button" onClick={() => setShowForm(false)}><X size={18} /></button></div><form onSubmit={create} className="form-grid"><label>Nome completo<input name="fullName" required /></label><label>E-mail para login<input name="email" type="email" required maxLength={320} autoCapitalize="none" /></label><label>Função<select name="role"><option value="banca">Banca</option><option value="admin">Administrador</option></select></label><label className="field-wide">Senha de acesso<input type="password" name="password" required minLength={8} autoComplete="new-password" /><small>8+ caracteres e pelo menos dois tipos de caracteres. O usuário poderá entrar imediatamente.</small></label><div className="modal-actions field-wide"><span className="field-help">Nenhum e-mail é enviado automaticamente.</span><button className="button button-dark">Criar conta</button></div></form></section>}
-    <section className="surface-card table-surface"><div className="data-table-wrap"><table className="data-table"><thead><tr><th>Usuário</th><th>Função</th><th>E-mail</th><th>Status</th><th>Último acesso</th><th>Ação</th></tr></thead><tbody>{users.map((user) => <tr key={user.id}><td><strong>{user.name}</strong><small className="table-subline">@{user.username}</small></td><td>{roleLabel(user.role)}</td><td>{user.email || "—"}</td><td><Status status={user.status} /></td><td>{formatDate(user.lastSignedIn)}</td><td>{user.role !== "rm_vision" && <button className="table-text-action" onClick={() => changeStatus(user)}>{user.status === "active" ? "Bloquear" : "Desbloquear"}</button>}</td></tr>)}{!users.length && <tr><td colSpan={6} className="table-empty">Nenhuma conta registrada.</td></tr>}</tbody></table></div></section>
+    <section className="surface-card table-surface"><div className="data-table-wrap"><table className="data-table"><thead><tr><th>Usuário</th><th>Função</th><th>E-mail</th><th>Status</th><th>Último acesso</th><th>Ação / permissões documentais</th></tr></thead><tbody>{users.map((user) => <tr key={user.id}><td><strong>{user.name}</strong><small className="table-subline">@{user.username}</small></td><td>{roleLabel(user.role)}</td><td>{user.email || "—"}</td><td><Status status={user.status} /></td><td>{formatDate(user.lastSignedIn)}</td><td>{user.role === "banca" ? <div className="document-rbac-controls"><label><input type="checkbox" checked={user.permissions.documentsAccess === true} onChange={(event) => void changeDocumentPermission(user, "documentsAccess", event.target.checked)} />Acessar central</label><label><input type="checkbox" checked={user.permissions.documentsPublish === true} disabled={user.permissions.documentsAccess !== true} onChange={(event) => void changeDocumentPermission(user, "documentsPublish", event.target.checked)} />Publicar documentos</label><button className="table-text-action" onClick={() => changeStatus(user)}>{user.status === "active" ? "Bloquear" : "Desbloquear"}</button></div> : user.role !== "rm_vision" && <button className="table-text-action" onClick={() => changeStatus(user)}>{user.status === "active" ? "Bloquear" : "Desbloquear"}</button>}</td></tr>)}{!users.length && <tr><td colSpan={6} className="table-empty">Nenhuma conta registrada.</td></tr>}</tbody></table></div></section>
   </>;
 }
 

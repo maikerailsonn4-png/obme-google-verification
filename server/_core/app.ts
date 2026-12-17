@@ -6,6 +6,8 @@ import { registerObmeRoutes } from "./obmeApi";
 import { registerOAuthRoutes } from "./oauth";
 import { publicPlatformScript } from "./publicConfig";
 import { registerObmeExamRoutes } from "./obmeExamApi";
+import { registerObmeDocumentRoutes } from "./obmeDocumentsApi";
+import { registerObmePortalRoutes } from "./obmePortalApi";
 
 /** Build the shared HTTP application without binding a port. */
 export function createApp() {
@@ -20,8 +22,10 @@ export function createApp() {
   });
 
   registerOAuthRoutes(app);
+  registerObmeDocumentRoutes(app);
   registerObmeRoutes(app);
   registerObmeExamRoutes(app);
+  registerObmePortalRoutes(app);
   app.use(
     "/api/trpc",
     createExpressMiddleware({

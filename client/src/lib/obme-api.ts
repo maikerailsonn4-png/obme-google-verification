@@ -1,4 +1,4 @@
-export type Role = "rm_vision" | "banca" | "admin";
+export type Role = "rm_vision" | "banca" | "admin" | "participant";
 export type AccountStatus = "active" | "blocked" | "disabled" | "banned";
 export type SiteMode = "building" | "maintenance" | "published";
 
@@ -61,5 +61,5 @@ export function formatDate(value: string | null | undefined) {
   return Number.isNaN(date.valueOf()) ? "—" : new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" }).format(date);
 }
 export function roleLabel(role: Role) {
-  return role === "rm_vision" ? "RM VISION" : role === "banca" ? "Banca" : "Administrador";
+  return role === "rm_vision" ? "RM VISION" : role === "banca" ? "Banca" : role === "participant" ? "Participante" : "Administrador";
 }

@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy, KeyRound, RefreshCw, Search, Trash2, X } from "lucide-react";
 
 type RegistrationStatus = "received" | "pending" | "confirmed" | "cancelled";
-type RegistrationRow = { id: string; protocol: string; fullName: string; schoolName: string; schoolLevel: string; createdAt: string; status: RegistrationStatus };
-type RegistrationDetail = { id: string; protocol: string; fullName: string; birthDate: string; schoolName: string; schoolLevel: string; email: string; phone: string; privacyAccepted: boolean; privacyNoticeVersion: string; privacyAcceptedAt: string; termsVersion: string | null; termsAcceptedAt: string | null; createdAt: string; status: RegistrationStatus };
+type RegistrationRow = { id: string; editionSlug: string; protocol: string; fullName: string; schoolName: string; schoolLevel: string; createdAt: string; status: RegistrationStatus };
+type RegistrationDetail = { id: string; editionSlug: string; protocol: string; fullName: string; birthDate: string; schoolName: string; schoolLevel: string; email: string; phone: string; privacyAccepted: boolean; privacyNoticeVersion: string; privacyAcceptedAt: string; termsVersion: string | null; termsAcceptedAt: string | null; createdAt: string; status: RegistrationStatus };
 type PrivacyRequestStatus = "received" | "in_progress" | "completed";
 type PrivacyRequestRow = { id: string; requestNumber: string; requestType: string; fullName: string; createdAt: string; status: PrivacyRequestStatus };
 type PrivacyRequestDetail = PrivacyRequestRow & { email: string; protocol: string; message: string };
 type Filters = { q: string; status: string; schoolLevel: string; school: string; from: string; to: string };
+const FIRST_EDITION = "obme-edicao-1";
+const SECOND_EDITION = "obme-edicao-2";
 const statusLabels: Record<RegistrationStatus, string> = { received: "Recebida", pending: "Pendente", confirmed: "Confirmada", cancelled: "Cancelada" };
 
 async function safeFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
@@ -69,6 +71,7 @@ function AppsScriptTokenPanel() {
 }
 
 export default function RegistrationAdminView() {
+  const [edition, setEdition] = useState(FIRST_EDITION);
   const [filters, setFilters] = useState<Filters>({ q: "", status: "", schoolLevel: "", school: "", from: "", to: "" });
   const [applied, setApplied] = useState<Filters>(filters);
   const [items, setItems] = useState<RegistrationRow[]>([]);
@@ -85,14 +88,14 @@ export default function RegistrationAdminView() {
 
   const load = useCallback(async (targetPage: number, criteria: Filters, quiet = false) => {
     if (!quiet) { setLoading(true); setError(""); }
-    const params = new URLSearchParams({ page: String(targetPage), pageSize: String(pageSize) });
+    const params = new URLSearchParams({ page: String(targetPage), pageSize: String(pageSize), edition });
     Object.entries(criteria).forEach(([key, value]) => { if (value.trim()) params.set(key, value.trim()); });
     try {
       const result = await safeFetch<{ items: RegistrationRow[]; total: number; page: number; pageSize: number }>(`/api/obme/admin/registrations?${params.toString()}`);
       setItems(Array.isArray(result.items) ? result.items : []); setTotal(Number(result.total) || 0); setPage(Number(result.page) || targetPage); setLastUpdated(new Date()); setError("");
     } catch (e) { if (!quiet) { setItems([]); setTotal(0); } setError((e as Error).message); }
     finally { if (!quiet) setLoading(false); }
-  }, [pageSize]);
+  }, [pageSize, edition]);
 
   useEffect(() => {
     void load(page, applied);
@@ -133,7 +136,8 @@ export default function RegistrationAdminView() {
   const applyFilters = (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); setPage(1); setApplied({ ...filters }); };
 
   return <>
-    <div className="section-page-heading"><div><span className="section-index">INSCRIÇÕES OBME</span><h2>Gerenciamento de inscrições</h2><p>Consulte os registros recebidos e atualize seu andamento.</p></div></div>
+    <div className="section-page-heading"><div><span className="section-index">INSCRIÇÕES OBME</span><h2>Gerenciamento de inscrições</h2><p>Alterne entre o arquivo da 1ª edição e as inscrições da 2ª edição.</p></div></div>
+    <div className="registration-edition-switch" role="group" aria-label="Selecionar edição"><button type="button" className={`button ${edition === FIRST_EDITION ? "button-dark" : "button-outline"}`} aria-pressed={edition === FIRST_EDITION} onClick={() => { setPage(1); setSelected(null); setEdition(FIRST_EDITION); }}>1ª edição · arquivo</button><button type="button" className={`button ${edition === SECOND_EDITION ? "button-dark" : "button-outline"}`} aria-pressed={edition === SECOND_EDITION} onClick={() => { setPage(1); setSelected(null); setEdition(SECOND_EDITION); }}>2ª edição · inscrições</button></div>
     {notice && <div className="alert alert-success"><Check size={16} />{notice}<button onClick={() => setNotice("")} aria-label="Fechar"><X size={15} /></button></div>}
     {error && <div className="alert alert-error" role="alert">{error}<button onClick={() => setError("")} aria-label="Fechar"><X size={15} /></button></div>}
     <AppsScriptTokenPanel />

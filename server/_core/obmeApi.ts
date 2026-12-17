@@ -5,7 +5,11 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { obmeActivity, obmeAnswers, obmeCategories, obmeExamAttempts, obmeExamCalculationFiles, obmePrivacyRequests, obmeRegistrations, obmeSessions, obmeSettings, obmeUsers, type ObmeUser } from "../../drizzle/schema";
 import { DEFAULT_OBME_PRIVACY_NOTICE, OBME_PRIVACY_CHANNEL, OBME_TERMS_VERSION } from "../../shared/obmePrivacy";
+import { questionNumberFromCalculationFileName } from "../../shared/obmeExamFiles";
 import { storageGetSignedUrl } from "../storage";
+import { gradeExam } from "./obmeExamScoring";
+import { effectiveRegistrationEdition, FIRST_REGISTRATION_EDITION, SECOND_REGISTRATION_EDITION } from "../../shared/obmeRegistrationEditions";
+import { isRegistrationWindowOpen, registrationWindowState, REGISTRATION_CLOSES_AT, REGISTRATION_OPENS_AT } from "../../shared/obmeRegistrationSchedule";
 
 const scrypt = (password: string, salt: Buffer, length: number, options: { N: number; r: number; p: number; maxmem: number }) =>
   new Promise<Buffer>((resolve, reject) => scryptCallback(password, salt, length, options, (error, key) => error ? reject(error) : resolve(key as Buffer)));
@@ -31,6 +35,10 @@ const publicUser = (user: ObmeUser) => ({
 
 function safeJson(value: string): unknown {
   try { return JSON.parse(value); } catch { return {}; }
+}
+function permissionMap(value: string | null | undefined): Record<string, unknown> {
+  const parsed = safeJson(value ?? "");
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {};
 }
 function hashToken(value: string) { return createHash("sha256").update(value).digest("hex"); }
 function matchesStoredToken(candidate: string, storedHash: unknown) {
@@ -167,7 +175,7 @@ function cookieValue(req: Request) {
   if (!pair) return "";
   try { return decodeURIComponent(pair.slice(COOKIE.length + 1)); } catch { return ""; }
 }
-async function currentUser(req: Request): Promise<ObmeUser | null> {
+export async function currentUser(req: Request): Promise<ObmeUser | null> {
   const token = cookieValue(req);
   if (!token) return null;
   const db = await getDb();
@@ -181,15 +189,15 @@ async function currentUser(req: Request): Promise<ObmeUser | null> {
   if (!row || row.session.expiresAt.getTime() <= Date.now() || row.user.status !== "active") return null;
   return row.user;
 }
-function requireUser(user: ObmeUser | null, res: Response): user is ObmeUser {
+export function requireUser(user: ObmeUser | null, res: Response): user is ObmeUser {
   if (!user) { res.status(401).json({ error: "Entre para continuar." }); return false; }
   if (user.mustChangePassword) { res.status(428).json({ error: "Altere sua senha temporária para continuar.", forcePasswordChange: true }); return false; }
   return true;
 }
-function isRoot(user: ObmeUser) { return user.role === "rm_vision"; }
+export function isRoot(user: ObmeUser) { return user.role === "rm_vision"; }
 function isOperator(user: ObmeUser) { return user.role === "rm_vision" || user.role === "admin"; }
 function canEdit(user: ObmeUser, answer: { authorId: string }) { return isOperator(user) || (user.role === "banca" && user.id === answer.authorId); }
-function rateLimit(req: Request) {
+export function rateLimit(req: Request) {
   const key = req.ip || req.socket.remoteAddress || "unknown";
   const now = Date.now();
   const entry = attempts.get(key);
@@ -210,7 +218,7 @@ function accountPasswordPolicy(password: unknown) {
   if (classes < 2) return "Use pelo menos dois tipos de caracteres.";
   return "";
 }
-async function audit(db: NonNullable<Awaited<ReturnType<typeof getDb>>>, actorId: string | null, action: string, entityType: string, entityId?: string | null, details?: Record<string, unknown>) {
+export async function audit(db: NonNullable<Awaited<ReturnType<typeof getDb>>>, actorId: string | null, action: string, entityType: string, entityId?: string | null, details?: Record<string, unknown>) {
   await db.insert(obmeActivity).values({ id: randomUUID(), actorId, action, entityType, entityId: entityId ?? null, details: details ? JSON.stringify(details) : null });
 }
 function validateExternalUrl(value: unknown): string | null {
@@ -223,8 +231,8 @@ function validateExternalUrl(value: unknown): string | null {
   } catch { return null; }
 }
 function validYear(value: unknown): value is number { return Number.isInteger(value) && Number(value) >= 2000 && Number(value) <= 2100; }
-function fail(res: Response, status: number, message: string) { res.status(status).json({ error: message }); }
-function sameOriginRequest(req: Request) {
+export function fail(res: Response, status: number, message: string) { res.status(status).json({ error: message }); }
+export function sameOriginRequest(req: Request) {
   const origin = req.get("origin");
   const requestHost = req.get("x-forwarded-host")?.split(",")[0]?.trim() || req.get("host");
   if (!origin || !requestHost) return false;
@@ -320,8 +328,10 @@ export function registerObmeRoutes(app: Express) {
     if (!db) return fail(res, 503, "Banco de dados indisponível.");
     const config = await loadRegistrationConfig(db);
     const privacyNotice = registrationNotice(config) || "A OBME usa os dados informados exclusivamente para administrar as inscrições e a participação. Consulte o Aviso de Privacidade e envie solicitações pelo formulário público em /privacidade.";
-    const enabled = config.enabled && config.privacyReviewed && config.privacyNotice.trim().length >= 100 && config.privacyContact.trim().length >= 3 && Boolean(piiEncryptionKey());
-    res.set("Cache-Control", "no-store").json({ enabled, privacyNotice, schoolLevels: config.schoolLevels, presentation: config.presentation, participantNotice: config.participantNotice });
+    const configured = config.enabled && config.privacyReviewed && config.privacyNotice.trim().length >= 100 && config.privacyContact.trim().length >= 3 && Boolean(piiEncryptionKey());
+    const windowState = registrationWindowState(Date.now(), REGISTRATION_CLOSES_AT);
+    const enabled = configured && isRegistrationWindowOpen(Date.now(), REGISTRATION_CLOSES_AT);
+    res.set("Cache-Control", "no-store").json({ enabled, configured, editionSlug: SECOND_REGISTRATION_EDITION, windowState, opensAt: REGISTRATION_OPENS_AT, closesAt: REGISTRATION_CLOSES_AT, privacyNotice, schoolLevels: config.schoolLevels, presentation: config.presentation, participantNotice: config.participantNotice });
   }));
   app.post("/api/obme/registrations", wrap(async (req, res) => {
     if (!sameOriginRequest(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
@@ -329,8 +339,8 @@ export function registerObmeRoutes(app: Express) {
     const db = await getDb();
     if (!db) return fail(res, 503, "Banco de dados indisponível.");
     const config = await loadRegistrationConfig(db);
-    const enabled = config.enabled && config.privacyReviewed && config.privacyNotice.trim().length >= 100 && config.privacyContact.trim().length >= 3 && Boolean(piiEncryptionKey());
-    if (!enabled) return fail(res, 423, "As inscrições ainda não estão abertas ou a configuração de privacidade está incompleta.");
+    const configured = config.enabled && config.privacyReviewed && config.privacyNotice.trim().length >= 100 && config.privacyContact.trim().length >= 3 && Boolean(piiEncryptionKey());
+    if (!configured || !isRegistrationWindowOpen(Date.now(), REGISTRATION_CLOSES_AT)) return fail(res, 423, "As inscrições da 2ª edição estão fechadas ou a configuração de privacidade está incompleta.");
     if (typeof req.body?.website === "string" && req.body.website.trim()) return fail(res, 400, "Não foi possível concluir a inscrição.");
     const fullName = typeof req.body?.fullName === "string" ? req.body.fullName.trim().replace(/\s+/g, " ") : "";
     const birthDate = validBirthDate(req.body?.birthDate);
@@ -347,7 +357,7 @@ export function registerObmeRoutes(app: Express) {
     const payload = { fullName, birthDate: birthDate.toISOString().slice(0, 10), schoolName, schoolLevel, email, phone };
     const encrypted = encryptRegistration(payload);
     try {
-      await db.insert(obmeRegistrations).values({ id, protocol, payloadCiphertext: encrypted.ciphertext, payloadIv: encrypted.iv, payloadAuthTag: encrypted.tag, status: "received", privacyNoticeVersion: registrationNoticeVersion(config), privacyAcceptedAt: createdAt, termsVersion: OBME_TERMS_VERSION, termsAcceptedAt: createdAt, guardianConsentAt: null, guardianConsentVersion: null });
+      await db.insert(obmeRegistrations).values({ id, protocol, editionSlug: SECOND_REGISTRATION_EDITION, payloadCiphertext: encrypted.ciphertext, payloadIv: encrypted.iv, payloadAuthTag: encrypted.tag, status: "received", privacyNoticeVersion: registrationNoticeVersion(config), privacyAcceptedAt: createdAt, termsVersion: OBME_TERMS_VERSION, termsAcceptedAt: createdAt, guardianConsentAt: null, guardianConsentVersion: null });
     } catch {
       return fail(res, 409, "Não foi possível concluir a inscrição. Revise os dados ou procure o canal informado pela organização.");
     }
@@ -380,7 +390,7 @@ export function registerObmeRoutes(app: Express) {
     if (!isRoot(user)) return fail(res, 403, "Acesso exclusivo RM VISION.");
     const db = await getDb(); if (!db) return fail(res, 503, "Banco de dados indisponível.");
     const config = await loadRegistrationConfig(db);
-    res.set("Cache-Control", "no-store").json({ ...config, piiEncryptionConfigured: Boolean(piiEncryptionKey()), active: config.enabled && config.privacyReviewed && config.privacyNotice.length >= 100 && config.privacyContact.length >= 3 && Boolean(piiEncryptionKey()) });
+    res.set("Cache-Control", "no-store").json({ ...config, piiEncryptionConfigured: Boolean(piiEncryptionKey()), active: config.enabled && config.privacyReviewed && config.privacyNotice.length >= 100 && config.privacyContact.length >= 3 && Boolean(piiEncryptionKey()) && isRegistrationWindowOpen(Date.now(), REGISTRATION_CLOSES_AT), windowState: registrationWindowState(Date.now(), REGISTRATION_CLOSES_AT), opensAt: REGISTRATION_OPENS_AT, closesAt: REGISTRATION_CLOSES_AT, editionSlug: SECOND_REGISTRATION_EDITION });
   }));
   app.patch("/api/obme/admin/registration-settings", wrap(async (req, res) => {
     if (!sameOriginRequest(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
@@ -457,7 +467,7 @@ export function registerObmeRoutes(app: Express) {
         const email = typeof data.email === "string" ? data.email : "";
         const schoolLevel = typeof data.schoolLevel === "string" ? data.schoolLevel : "";
         if (!fullName || !validEmail(email) || !schoolLevel) return [];
-        return [{ protocol: row.protocol, fullName, email, schoolLevel, status: row.status }];
+        return [{ protocol: row.protocol, fullName, email, schoolLevel, status: row.status, editionSlug: effectiveRegistrationEdition(row.editionSlug) }];
       } catch { return []; }
     });
     await audit(db, null, "apps_script.registrations.read", "apps_script_integration", null, { page, count: items.length });
@@ -500,6 +510,8 @@ export function registerObmeRoutes(app: Express) {
     const db = await getDb(); if (!db) return fail(res, 503, "Banco de dados indisponível.");
     const page = Math.max(1, Math.min(100000, Number(req.query.page) || 1));
     const pageSize = Math.max(1, Math.min(50, Number(req.query.pageSize) || 25));
+    const edition = typeof req.query.edition === "string" ? req.query.edition : FIRST_REGISTRATION_EDITION;
+    if (![FIRST_REGISTRATION_EDITION, SECOND_REGISTRATION_EDITION].includes(edition as typeof FIRST_REGISTRATION_EDITION)) return fail(res, 400, "Edição inválida.");
     const status = typeof req.query.status === "string" ? req.query.status : "";
     if (status && !["received", "pending", "confirmed", "cancelled"].includes(status)) return fail(res, 400, "Filtro de status inválido.");
     const from = typeof req.query.from === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.from) ? new Date(`${req.query.from}T00:00:00Z`) : null;
@@ -510,6 +522,7 @@ export function registerObmeRoutes(app: Express) {
     const school = typeof req.query.school === "string" ? req.query.school.trim().slice(0, 120).toLocaleLowerCase("pt-BR") : "";
     const schoolLevel = typeof req.query.schoolLevel === "string" ? req.query.schoolLevel.trim() : "";
     const filtered = all.flatMap((row) => {
+      if (effectiveRegistrationEdition(row.editionSlug) !== edition) return [];
       try {
         const data = decryptRegistration(row);
         const created = row.createdAt.getTime();
@@ -518,7 +531,7 @@ export function registerObmeRoutes(app: Express) {
         if (q && !combined.some((value) => value.includes(q))) return [];
         if (school && !String(data.schoolName ?? "").toLocaleLowerCase("pt-BR").includes(school)) return [];
         if (schoolLevel && data.schoolLevel !== schoolLevel) return [];
-        return [{ id: row.id, protocol: row.protocol, fullName: data.fullName, schoolName: data.schoolName, schoolLevel: data.schoolLevel, createdAt: row.createdAt, status: row.status }];
+        return [{ id: row.id, protocol: row.protocol, editionSlug: effectiveRegistrationEdition(row.editionSlug), fullName: data.fullName, schoolName: data.schoolName, schoolLevel: data.schoolLevel, createdAt: row.createdAt, status: row.status }];
       } catch { return []; }
     });
     res.set("Cache-Control", "private, no-store").json({ items: filtered.slice((page - 1) * pageSize, page * pageSize), total: filtered.length, page, pageSize });
@@ -532,7 +545,7 @@ export function registerObmeRoutes(app: Express) {
     const data = decryptRegistration(row);
     const registrationData = { ...data };
     delete registrationData.cpf;
-    res.set("Cache-Control", "private, no-store").json({ registration: { id: row.id, protocol: row.protocol, ...registrationData, privacyAccepted: Boolean(row.privacyAcceptedAt), privacyNoticeVersion: row.privacyNoticeVersion, privacyAcceptedAt: row.privacyAcceptedAt, termsVersion: row.termsVersion, termsAcceptedAt: row.termsAcceptedAt, guardianConsentAt: row.guardianConsentAt, createdAt: row.createdAt, status: row.status } });
+    res.set("Cache-Control", "private, no-store").json({ registration: { id: row.id, protocol: row.protocol, editionSlug: effectiveRegistrationEdition(row.editionSlug), ...registrationData, privacyAccepted: Boolean(row.privacyAcceptedAt), privacyNoticeVersion: row.privacyNoticeVersion, privacyAcceptedAt: row.privacyAcceptedAt, termsVersion: row.termsVersion, termsAcceptedAt: row.termsAcceptedAt, guardianConsentAt: row.guardianConsentAt, createdAt: row.createdAt, status: row.status } });
   }));
   app.patch("/api/obme/admin/registrations/:id", wrap(async (req, res) => {
     if (!sameOriginRequest(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
@@ -769,11 +782,38 @@ export function registerObmeRoutes(app: Express) {
         const fullName = typeof participant.fullName === "string" ? participant.fullName : "";
         const email = typeof participant.email === "string" ? participant.email : "";
         if (!fullName || !validEmail(email) || query && ![fullName, email].some((value) => value.toLocaleLowerCase("pt-BR").includes(query))) return [];
-        return [{ id: row.id, fullName, email, level: row.level, startedAt: row.startedAt, deadlineAt: row.deadlineAt, submittedAt: row.submittedAt, answeredCount: Object.keys(examAnswerMap(row.answers)).length }];
+        const answers = examAnswerMap(row.answers);
+        const grade = gradeExam(row.level, answers);
+        return [{ id: row.id, fullName, email, level: row.level, startedAt: row.startedAt, deadlineAt: row.deadlineAt, submittedAt: row.submittedAt, answeredCount: Object.keys(answers).length, correctCount: grade.correctCount, incorrectCount: grade.incorrectCount, unansweredCount: grade.unansweredCount, totalQuestions: grade.totalQuestions, points: grade.points, maxPoints: grade.maxPoints, percentage: grade.percentage }];
       } catch { return []; }
     });
     await audit(db, user.id, "exam.results.list.read", "exam_attempt", null, { level: level || null, count: items.length, page });
     res.set("Cache-Control", "private, no-store").json({ items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize });
+  }));
+  app.get("/api/obme/admin/exam-results/export", wrap(async (req, res) => {
+    const user = await currentUser(req); if (!requireUser(user, res)) return;
+    if (!user || !isOperator(user)) return fail(res, 403, "Acesso restrito a RM VISION e administradores autorizados.");
+    const db = await getDb(); if (!db) return fail(res, 503, "Banco de dados indisponível.");
+    const rows = await db.select().from(obmeExamAttempts).orderBy(desc(obmeExamAttempts.startedAt)).limit(5001);
+    if (rows.length > 5000) return fail(res, 413, "Há mais de 5.000 tentativas; refine a consulta antes de exportar.");
+    const items = rows.flatMap((row) => {
+      try {
+        const participant = decryptExamParticipant(row);
+        const fullName = typeof participant.fullName === "string" ? participant.fullName : "";
+        const email = typeof participant.email === "string" ? participant.email : "";
+        if (!fullName || !validEmail(email)) return [];
+        const grading = gradeExam(row.level, examAnswerMap(row.answers));
+        return [{
+          id: row.id, fullName, email, level: row.level, startedAt: row.startedAt,
+          submittedAt: row.submittedAt, correctCount: grading.correctCount,
+          incorrectCount: grading.incorrectCount, unansweredCount: grading.unansweredCount,
+          points: grading.points, maxPoints: grading.maxPoints, percentage: grading.percentage,
+          questions: grading.questions.map((question) => [question.questionNumber, question.selectedIndex, question.correctIndex, question.status] as const),
+        }];
+      } catch { return []; }
+    });
+    await audit(db, user.id, "exam.results.export.read", "exam_attempt", null, { count: items.length });
+    res.set("Cache-Control", "private, no-store").json({ items, total: items.length, generatedAt: new Date().toISOString() });
   }));
   app.get("/api/obme/admin/exam-results/:id", wrap(async (req, res) => {
     const user = await currentUser(req); if (!requireUser(user, res)) return;
@@ -782,9 +822,11 @@ export function registerObmeRoutes(app: Express) {
     const row = (await db.select().from(obmeExamAttempts).where(eq(obmeExamAttempts.id, req.params.id)).limit(1))[0];
     if (!row) return fail(res, 404, "Resultado não encontrado.");
     const participant = decryptExamParticipant(row);
+    const answers = examAnswerMap(row.answers);
+    const grading = gradeExam(row.level, answers);
     const calculations = await db.select().from(obmeExamCalculationFiles).where(eq(obmeExamCalculationFiles.attemptId, row.id)).orderBy(desc(obmeExamCalculationFiles.createdAt));
     await audit(db, user.id, "exam.results.detail.read", "exam_attempt", row.id, { level: row.level });
-    res.set("Cache-Control", "private, no-store").json({ item: { id: row.id, fullName: participant.fullName, email: participant.email, level: row.level, startedAt: row.startedAt, deadlineAt: row.deadlineAt, submittedAt: row.submittedAt, answers: examAnswerMap(row.answers), calculations: calculations.map(({ id, fileName, mediaType, byteSize, createdAt }) => ({ id, fileName, mediaType, byteSize, createdAt })) } });
+    res.set("Cache-Control", "private, no-store").json({ item: { id: row.id, fullName: participant.fullName, email: participant.email, level: row.level, startedAt: row.startedAt, deadlineAt: row.deadlineAt, submittedAt: row.submittedAt, answers, grading, calculations: calculations.map(({ id, fileName, mediaType, byteSize, createdAt }) => ({ id, questionNumber: questionNumberFromCalculationFileName(fileName), fileName, mediaType, byteSize, createdAt })) } });
   }));
   app.get("/api/obme/admin/exam-results/:id/calculations/:fileId", wrap(async (req, res) => {
     const user = await currentUser(req); if (!requireUser(user, res)) return;
@@ -852,7 +894,7 @@ export function registerObmeRoutes(app: Express) {
     const user = await currentUser(req); if (!requireUser(user, res)) return;
     if (!user || !isRoot(user)) return fail(res, 403, "Acesso exclusivo RM VISION.");
     const db = await getDb(); if (!db) return fail(res, 503, "Banco de dados indisponível.");
-    const rows = await db.select().from(obmeUsers).orderBy(desc(obmeUsers.createdAt));
+    const rows = await db.select().from(obmeUsers).where(sql`${obmeUsers.role} <> 'participant'`).orderBy(desc(obmeUsers.createdAt));
     res.json(rows.map(publicUser));
   }));
   app.post("/api/obme/admin/users", wrap(async (req, res) => {
@@ -882,6 +924,25 @@ export function registerObmeRoutes(app: Express) {
     const update: Partial<typeof obmeUsers.$inferInsert> = {};
     if (["active", "blocked", "disabled", "banned"].includes(req.body?.status)) update.status = req.body.status;
     if (["admin", "banca"].includes(req.body?.role)) update.role = req.body.role;
+    if (req.body?.documentPermissions !== undefined) {
+      if (!sameOriginRequest(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
+      if ((update.role ?? target.role) !== "banca") return fail(res, 400, "As permissões da Central só podem ser atribuídas a contas Banca.");
+      const submitted = req.body.documentPermissions;
+      if (!submitted || typeof submitted !== "object" || Array.isArray(submitted)) return fail(res, 400, "Permissões documentais inválidas.");
+      const fields = submitted as Record<string, unknown>;
+      if ((fields.documentsAccess !== undefined && typeof fields.documentsAccess !== "boolean") || (fields.documentsPublish !== undefined && typeof fields.documentsPublish !== "boolean")) return fail(res, 400, "As permissões devem ser valores booleanos.");
+      const currentPermissions = permissionMap(target.permissions);
+      const access = fields.documentsAccess === undefined ? currentPermissions.documentsAccess === true : fields.documentsAccess;
+      const publish = fields.documentsPublish === undefined ? currentPermissions.documentsPublish === true : fields.documentsPublish;
+      if (publish && !access) return fail(res, 400, "Conceda acesso à Central antes de autorizar publicação.");
+      update.permissions = JSON.stringify({ ...currentPermissions, documentsAccess: access, documentsPublish: publish });
+    }
+    if (update.role && update.role !== "banca") {
+      const existingPermissions = permissionMap(update.permissions ?? target.permissions);
+      delete existingPermissions.documentsAccess;
+      delete existingPermissions.documentsPublish;
+      update.permissions = JSON.stringify(existingPermissions);
+    }
     if (typeof req.body?.fullName === "string" && req.body.fullName.trim()) update.fullName = req.body.fullName.trim().slice(0, 180);
     if (typeof req.body?.email === "string") {
       const email = normalizeUsername(req.body.email);
@@ -899,7 +960,12 @@ export function registerObmeRoutes(app: Express) {
       await db.update(obmeSessions).set({ revokedAt: new Date() }).where(and(eq(obmeSessions.userId, target.id), sql`${obmeSessions.revokedAt} IS NULL`));
     }
     if (Object.keys(update).length) await db.update(obmeUsers).set(update).where(eq(obmeUsers.id, target.id));
-    await audit(db, user.id, update.status ? `user.${update.status}` : "user.updated", "user", target.id, { fields: Object.keys(update) });
+    const auditDetails: Record<string, unknown> = { fields: Object.keys(update) };
+    if (req.body?.documentPermissions !== undefined) auditDetails.documentPermissions = {
+      documentsAccess: permissionMap(update.permissions ?? target.permissions).documentsAccess === true,
+      documentsPublish: permissionMap(update.permissions ?? target.permissions).documentsPublish === true,
+    };
+    await audit(db, user.id, update.status ? `user.${update.status}` : "user.updated", "user", target.id, auditDetails);
     res.json({ ok: true });
   }));
 

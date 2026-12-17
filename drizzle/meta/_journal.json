@@ -43,6 +43,34 @@
       "when": 1796376326000,
       "tag": "0005_remove_cpf_from_new_registrations",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796548509925,
+      "tag": "0006_obme_document_center",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796917233856,
+      "tag": "0007_obme_participant_portal",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796917233857,
+      "tag": "0008_obme_portal_encrypt_award_metadata",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1797518395207,
+      "tag": "0009_obme_registration_editions",
+      "breakpoints": true
     }
   ]
 }

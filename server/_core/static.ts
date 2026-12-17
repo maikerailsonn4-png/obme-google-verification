@@ -13,6 +13,7 @@ const knownSpaRoutes = new Set([
   "/admin",
   "/admin/obme/banca",
   "/admin/obme/gabaritos",
+  "/admin/obme/documentos",
   "/admin/obme/inscricoes",
   "/admin/obme/resultados",
   "/admin/ptpivation/567890/inscricao",
@@ -24,6 +25,7 @@ const knownSpaRoutes = new Set([
 function isKnownSpaRoute(pathname: string) {
   if (knownSpaRoutes.has(pathname)) return true;
   if (/^\/obme\/prova\/nivel\/[123]$/.test(pathname)) return true;
+  if (/^\/obme\/[a-z0-9-]{1,120}\/(?:gabaritos\/)?[a-z0-9-]{1,120}$/.test(pathname)) return true;
   if (/^\/gabaritos\/ano\/\d{4}$/.test(pathname)) return true;
   if (/^\/gabaritos\/[A-Za-z0-9_-]{1,128}$/.test(pathname)) return true;
   return false;

@@ -8,6 +8,7 @@ import {
   mysqlTable,
   text,
   timestamp,
+  uniqueIndex,
   varchar,
 } from "drizzle-orm/mysql-core";
 
@@ -31,7 +32,7 @@ export const obmeUsers = mysqlTable("obme_users", {
   username: varchar("username", { length: 320 }).notNull().unique(),
   email: varchar("email", { length: 320 }),
   passwordHash: varchar("passwordHash", { length: 220 }).notNull(),
-  role: mysqlEnum("role", ["rm_vision", "banca", "admin"]).notNull(),
+  role: mysqlEnum("role", ["rm_vision", "banca", "admin", "participant"]).notNull(),
   status: mysqlEnum("status", ["active", "blocked", "disabled", "banned"]).default("active").notNull(),
   mustChangePassword: boolean("mustChangePassword").default(false).notNull(),
   permissions: text("permissions"),
@@ -120,6 +121,7 @@ export const obmeRegistrations = mysqlTable(
     payloadIv: varchar("payloadIv", { length: 24 }).notNull(),
     payloadAuthTag: varchar("payloadAuthTag", { length: 32 }).notNull(),
     cpfFingerprint: varchar("cpfFingerprint", { length: 64 }).unique(),
+    editionSlug: varchar("editionSlug", { length: 60 }),
     status: mysqlEnum("status", ["received", "pending", "confirmed", "cancelled"]).default("received").notNull(),
     privacyNoticeVersion: varchar("privacyNoticeVersion", { length: 32 }).notNull(),
     privacyAcceptedAt: datetime("privacyAcceptedAt").notNull(),
@@ -130,7 +132,7 @@ export const obmeRegistrations = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  (table) => [index("obme_registrations_status_idx").on(table.status), index("obme_registrations_created_idx").on(table.createdAt)],
+  (table) => [index("obme_registrations_status_idx").on(table.status), index("obme_registrations_created_idx").on(table.createdAt), index("obme_registrations_edition_created_idx").on(table.editionSlug, table.createdAt)],
 );
 
 /** Public privacy-rights requests; all identifying content is encrypted at rest. */
@@ -186,6 +188,90 @@ export const obmeExamCalculationFiles = mysqlTable(
   (table) => [index("obme_exam_calculation_attempt_idx").on(table.attemptId, table.createdAt)],
 );
 
+export const obmeDocumentEditions = mysqlTable(
+  "obme_document_editions",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    name: varchar("name", { length: 120 }).notNull(),
+    slug: varchar("slug", { length: 120 }).notNull(),
+    active: boolean("active").default(true).notNull(),
+    createdBy: varchar("createdBy", { length: 36 }).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("obme_doc_editions_slug_uq").on(table.slug),
+    index("obme_doc_editions_active_idx").on(table.active, table.name),
+  ],
+);
+
+export const obmeDocumentLevels = mysqlTable(
+  "obme_document_levels",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    name: varchar("name", { length: 100 }).notNull(),
+    slug: varchar("slug", { length: 120 }).notNull(),
+    sortOrder: int("sortOrder").default(0).notNull(),
+    active: boolean("active").default(true).notNull(),
+    createdBy: varchar("createdBy", { length: 36 }).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("obme_doc_levels_slug_uq").on(table.slug),
+    index("obme_doc_levels_active_idx").on(table.active, table.sortOrder),
+  ],
+);
+
+export const obmeDocuments = mysqlTable(
+  "obme_documents",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    type: mysqlEnum("type", ["proof", "answer_key"]).notNull(),
+    editionId: varchar("editionId", { length: 36 }).notNull(),
+    levelId: varchar("levelId", { length: 36 }).notNull(),
+    title: varchar("title", { length: 240 }).notNull(),
+    description: text("description"),
+    fileName: varchar("fileName", { length: 255 }),
+    mediaType: varchar("mediaType", { length: 120 }),
+    byteSize: int("byteSize"),
+    fileCiphertext: longtext("fileCiphertext"),
+    fileIv: varchar("fileIv", { length: 24 }),
+    fileAuthTag: varchar("fileAuthTag", { length: 32 }),
+    status: mysqlEnum("status", ["draft", "published", "unpublished"]).default("draft").notNull(),
+    publishedSlot: varchar("publishedSlot", { length: 100 }),
+    createdBy: varchar("createdBy", { length: 36 }).notNull(),
+    updatedBy: varchar("updatedBy", { length: 36 }).notNull(),
+    publishedBy: varchar("publishedBy", { length: 36 }),
+    publishedAt: datetime("publishedAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("obme_documents_slot_uq").on(table.publishedSlot),
+    index("obme_documents_route_status_idx").on(table.type, table.editionId, table.levelId, table.status),
+    index("obme_documents_author_status_idx").on(table.createdBy, table.status),
+    index("obme_documents_updated_idx").on(table.updatedAt),
+  ],
+);
+
+/** Encrypted participant result profile and temporary credential export state. */
+export const obmePortalProfiles = mysqlTable(
+  "obme_portal_profiles",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    userId: varchar("userId", { length: 36 }).notNull().unique(),
+    nameFingerprint: varchar("nameFingerprint", { length: 64 }).notNull(),
+    payloadCiphertext: longtext("payloadCiphertext").notNull(),
+    payloadIv: varchar("payloadIv", { length: 24 }).notNull(),
+    payloadAuthTag: varchar("payloadAuthTag", { length: 32 }).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [index("obme_portal_name_lookup_idx").on(table.nameFingerprint)],
+);
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type ObmeUser = typeof obmeUsers.$inferSelect;
+export type ObmePortalProfile = typeof obmePortalProfiles.$inferSelect;
