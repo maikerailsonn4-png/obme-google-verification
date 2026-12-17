@@ -9,3 +9,6 @@
 .edital-final-signature strong{color:#263e33;line-height:1.6}
 .edital-final-signature small{color:#76847c}
 @media(max-width:780px){.edital-clause ul,.edital-clause ol{font-size:12px}}
+
+/* Aviso obrigatório em texto corrido, sem caixa ou coluna vazia. */
+.edital-clause-mandatory{display:block;width:100%;font-weight:700;color:#263e33}
