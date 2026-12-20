@@ -1,4 +1,4 @@
-export const REGISTRATION_OPENS_AT = new Date("2026-12-19T23:59:59-03:00").getTime();
+export const REGISTRATION_OPENS_AT = new Date("2026-12-20T12:00:00-03:00").getTime();
 export const REGISTRATION_CLOSES_AT = new Date("2027-02-02T00:00:00-03:00").getTime();
 
 export type RegistrationWindowState = "scheduled" | "open" | "closed";

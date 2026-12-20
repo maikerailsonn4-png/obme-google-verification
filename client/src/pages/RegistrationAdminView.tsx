@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, KeyRound, RefreshCw, Search, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, Download, KeyRound, RefreshCw, Search, Trash2, X } from "lucide-react";
 
 type RegistrationStatus = "received" | "pending" | "confirmed" | "cancelled";
-type RegistrationRow = { id: string; editionSlug: string; protocol: string; fullName: string; schoolName: string; schoolLevel: string; createdAt: string; status: RegistrationStatus };
-type RegistrationDetail = { id: string; editionSlug: string; protocol: string; fullName: string; birthDate: string; schoolName: string; schoolLevel: string; email: string; phone: string; privacyAccepted: boolean; privacyNoticeVersion: string; privacyAcceptedAt: string; termsVersion: string | null; termsAcceptedAt: string | null; createdAt: string; status: RegistrationStatus };
+type RegistrationRow = { id: string; editionSlug: string; protocol: string; fullName: string; schoolName: string; schoolLevel: string; state?: string; createdAt: string; status: RegistrationStatus };
+type RegistrationDetail = { id: string; editionSlug: string; protocol: string; fullName: string; birthDate: string; schoolName: string; schoolLevel: string; state?: string; email: string; phone: string; privacyAccepted: boolean; privacyNoticeVersion: string; privacyAcceptedAt: string; termsVersion: string | null; termsAcceptedAt: string | null; createdAt: string; status: RegistrationStatus };
 type PrivacyRequestStatus = "received" | "in_progress" | "completed";
 type PrivacyRequestRow = { id: string; requestNumber: string; requestType: string; fullName: string; createdAt: string; status: PrivacyRequestStatus };
 type PrivacyRequestDetail = PrivacyRequestRow & { email: string; protocol: string; message: string };
@@ -85,6 +85,7 @@ export default function RegistrationAdminView() {
   const [selected, setSelected] = useState<RegistrationDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const load = useCallback(async (targetPage: number, criteria: Filters, quiet = false) => {
     if (!quiet) { setLoading(true); setError(""); }
@@ -134,6 +135,25 @@ export default function RegistrationAdminView() {
   };
   const maxPage = Math.max(1, Math.ceil(total / pageSize));
   const applyFilters = (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); setPage(1); setApplied({ ...filters }); };
+  const downloadReport = async () => {
+    setExporting(true); setError(""); setNotice("");
+    const params = new URLSearchParams({ edition });
+    Object.entries(applied).forEach(([key, value]) => { if (value.trim()) params.set(key, value.trim()); });
+    try {
+      const response = await fetch(`/api/obme/admin/registrations/export.csv?${params.toString()}`, { credentials: "include", cache: "no-store", headers: { Accept: "text/csv" } });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(body?.error || "Não foi possível baixar o relatório.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = `obme-inscricoes-${edition}.csv`;
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+      setNotice("Relatório CSV baixado com os filtros aplicados.");
+    } catch (e) { setError((e as Error).message); }
+    finally { setExporting(false); }
+  };
 
   return <>
     <div className="section-page-heading"><div><span className="section-index">INSCRIÇÕES OBME</span><h2>Gerenciamento de inscrições</h2><p>Alterne entre o arquivo da 1ª edição e as inscrições da 2ª edição.</p></div></div>
@@ -152,14 +172,14 @@ export default function RegistrationAdminView() {
         <button className="button button-dark" type="submit"><Search size={16} /> Aplicar filtros</button>
       </div>
     </form>
-    <div className="admin-toolbar"><span className="result-total" aria-live="polite">{total} inscrição{total === 1 ? "" : "ões"}</span><span className="field-help">Atualização automática a cada 2 segundos{lastUpdated ? ` · última às ${lastUpdated.toLocaleTimeString("pt-BR")}` : " · carregando"}</span><button className="button button-outline" type="button" onClick={() => void load(page, applied)}>Atualizar agora</button></div>
-    <section className="surface-card table-surface"><div className="data-table-wrap"><table className="data-table"><thead><tr><th>Protocolo</th><th>Inscrito(a)</th><th>Escola</th><th>Série / nível</th><th>Recebida em</th><th>Status</th></tr></thead><tbody>
-      {loading ? <tr><td colSpan={6} className="table-empty">Carregando inscrições…</td></tr> : items.length ? items.map((item) => <tr key={item.id}><td><button className="table-text-action" onClick={() => void openDetails(item.id)}>{item.protocol || "Ver detalhes"}</button></td><td><button className="registration-name-button" onClick={() => void openDetails(item.id)}>{item.fullName}</button></td><td>{item.schoolName || "—"}</td><td>{item.schoolLevel || "—"}</td><td>{dateLabel(item.createdAt)}</td><td><StatusBadge value={item.status} /></td></tr>) : <tr><td colSpan={6} className="table-empty">{error ? "Não foi possível carregar as inscrições." : "Nenhuma inscrição encontrada para os filtros selecionados."}</td></tr>}
+    <div className="admin-toolbar"><span className="result-total" aria-live="polite">{total} inscrição{total === 1 ? "" : "ões"}</span><span className="field-help">Atualização automática a cada 2 segundos{lastUpdated ? ` · última às ${lastUpdated.toLocaleTimeString("pt-BR")}` : " · carregando"}</span><button className="button button-outline" type="button" onClick={() => void load(page, applied)}>Atualizar agora</button><button className="button button-dark" type="button" disabled={exporting} onClick={() => void downloadReport()}><Download size={16} />{exporting ? "Preparando CSV…" : "Baixar relatório CSV"}</button></div>
+    <section className="surface-card table-surface"><div className="data-table-wrap"><table className="data-table"><thead><tr><th>Protocolo</th><th>Inscrito(a)</th><th>Escola</th><th>Série / nível</th><th>UF</th><th>Recebida em</th><th>Status</th></tr></thead><tbody>
+      {loading ? <tr><td colSpan={7} className="table-empty">Carregando inscrições…</td></tr> : items.length ? items.map((item) => <tr key={item.id}><td><button className="table-text-action" onClick={() => void openDetails(item.id)}>{item.protocol || "Ver detalhes"}</button></td><td><button className="registration-name-button" onClick={() => void openDetails(item.id)}>{item.fullName}</button></td><td>{item.schoolName || "—"}</td><td>{item.schoolLevel || "—"}</td><td>{item.state || "—"}</td><td>{dateLabel(item.createdAt)}</td><td><StatusBadge value={item.status} /></td></tr>) : <tr><td colSpan={7} className="table-empty">{error ? "Não foi possível carregar as inscrições." : "Nenhuma inscrição encontrada para os filtros selecionados."}</td></tr>}
     </tbody></table></div></section>
     <div className="registration-pagination"><span className="result-total">Página {page} de {maxPage}</span><div><button className="button button-outline" disabled={loading || page <= 1} onClick={() => void load(page - 1, applied)}><ArrowLeft size={15} /> Anterior</button><button className="button button-outline" disabled={loading || page >= maxPage} onClick={() => void load(page + 1, applied)}>Próxima <ArrowRight size={15} /></button></div></div>
 
     {(selected || detailLoading) && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}><section className="form-modal registration-detail-modal" role="dialog" aria-modal="true" aria-labelledby="registration-detail-title"><div className="modal-heading"><div><span className="section-index">DADOS DA INSCRIÇÃO</span><h2 id="registration-detail-title">{detailLoading ? "Carregando registro…" : selected?.fullName}</h2></div><button className="icon-button" onClick={() => setSelected(null)} aria-label="Fechar"><X size={18} /></button></div>
-      {detailLoading ? <div className="empty-inline">Carregando dados autorizados…</div> : selected && <><div className="registration-detail-grid"><Field label="Protocolo" value={selected.protocol} /><Field label="Status" value={statusLabels[selected.status]} /><Field label="Data de nascimento" value={selected.birthDate} /><Field label="E-mail" value={selected.email} /><Field label="Telefone" value={selected.phone} /><Field label="Escola" value={selected.schoolName} /><Field label="Série / nível" value={selected.schoolLevel} /><Field label="Aviso de privacidade aceito" value={selected.privacyAccepted} /><Field label="Versão do aviso" value={selected.privacyNoticeVersion} /><Field label="Data do aceite do aviso" value={dateLabel(selected.privacyAcceptedAt)} /><Field label="Versão dos termos" value={selected.termsVersion} /><Field label="Data do aceite dos termos" value={dateLabel(selected.termsAcceptedAt || "")} /><Field label="Criada em" value={dateLabel(selected.createdAt)} /></div><label className="registration-status-control">Atualizar status<select value={selected.status} disabled={busy} onChange={(event) => void updateStatus(event.target.value as RegistrationStatus)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><div className="modal-actions"><button type="button" className="button button-outline" disabled={busy} onClick={() => void deleteRegistration()}><Trash2 size={15} />Excluir inscrição</button><button type="button" className="button button-outline" disabled={busy} onClick={() => setSelected(null)}>Fechar</button></div></>}
+      {detailLoading ? <div className="empty-inline">Carregando dados autorizados…</div> : selected && <><div className="registration-detail-grid"><Field label="Protocolo" value={selected.protocol} /><Field label="Status" value={statusLabels[selected.status]} /><Field label="Data de nascimento" value={selected.birthDate} /><Field label="E-mail" value={selected.email} /><Field label="Telefone" value={selected.phone} /><Field label="Escola" value={selected.schoolName} /><Field label="Série / nível" value={selected.schoolLevel} /><Field label="Estado (UF)" value={selected.state} /><Field label="Aviso de privacidade aceito" value={selected.privacyAccepted} /><Field label="Versão do aviso" value={selected.privacyNoticeVersion} /><Field label="Data do aceite do aviso" value={dateLabel(selected.privacyAcceptedAt)} /><Field label="Versão dos termos" value={selected.termsVersion} /><Field label="Data do aceite dos termos" value={dateLabel(selected.termsAcceptedAt || "")} /><Field label="Criada em" value={dateLabel(selected.createdAt)} /></div><label className="registration-status-control">Atualizar status<select value={selected.status} disabled={busy} onChange={(event) => void updateStatus(event.target.value as RegistrationStatus)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><div className="modal-actions"><button type="button" className="button button-outline" disabled={busy} onClick={() => void deleteRegistration()}><Trash2 size={15} />Excluir inscrição</button><button type="button" className="button button-outline" disabled={busy} onClick={() => setSelected(null)}>Fechar</button></div></>}
     </section></div>}
     <PrivacyRequestsAdminPanel />
   </>;

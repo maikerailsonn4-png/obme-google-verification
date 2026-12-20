@@ -2,13 +2,14 @@ import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link } from "wouter";
 import { ArrowDown, ArrowRight, BookOpen, Brain, Lightbulb, Menu, Target, X } from "lucide-react";
 import { OBME_TERMS_VERSION_LABEL } from "../../../shared/obmePrivacy";
+import { BRAZIL_STATES } from "../../../shared/brazilStates";
 
 const LOGO = "/assets/obme-logo.jpg";
 
 type EnrollmentOptions = { enabled: boolean; windowState?: "scheduled" | "open" | "closed"; opensAt?: number; closesAt?: number; editionSlug?: string; privacyNotice: string; schoolLevels: string[]; formToken: string };
 type RegistrationResult = { protocol: string; receivedAt: string; status: string };
 type RegistrationPayload = {
-  fullName: string; birthDate: string; schoolName: string; schoolLevel: string;
+  fullName: string; birthDate: string; schoolName: string; schoolLevel: string; state: string;
   email: string; phone: string; termsAccepted: boolean; privacyAccepted: boolean; website: string;
 };
 
@@ -146,7 +147,7 @@ export function RegistrationPage() {
     const data = new FormData(event.currentTarget);
     const payload: RegistrationPayload = {
       fullName: String(data.get("fullName") || ""), birthDate: String(data.get("birthDate") || ""),
-      schoolName: String(data.get("schoolName") || ""), schoolLevel: String(data.get("schoolLevel") || ""),
+      schoolName: String(data.get("schoolName") || ""), schoolLevel: String(data.get("schoolLevel") || ""), state: String(data.get("state") || ""),
       email: String(data.get("email") || ""), phone, termsAccepted: data.get("termsAccepted") === "on",
       privacyAccepted: data.get("privacyAccepted") === "on",
       website: String(data.get("website") || ""),
@@ -160,7 +161,7 @@ export function RegistrationPage() {
 
   return <div className="enroll-page enroll-registration"><header className="enroll-header enroll-registration-header"><EnrollBrand /><Link className="enroll-answer-link" href="/">Voltar ao início</Link></header><main className="enroll-form-layout"><div className="enroll-form-intro"><p className="enroll-eyebrow">OBME · INSCRIÇÕES</p><h1>Inscrição na Olimpíada</h1><p>Inscrições da 2ª edição · de 20/12/2026 a 01/02/2027.</p></div>
     {loadingOptions ? <p className="enroll-state" role="status" aria-live="polite">Carregando opções de inscrição…</p> : optionsError ? <div className="enroll-alert" role="alert"><strong>Não foi possível carregar as opções de inscrição.</strong><p>{optionsError}</p></div> : success ? <section className="enroll-success" role="status" aria-live="polite"><h2>INSCRIÇÃO RECEBIDA!</h2><p>Sua inscrição na OBME foi registrada com sucesso.</p><p>Guarde seu protocolo para futuras consultas.</p><dl><dt>Participante</dt><dd>{success.fullName}</dd><dt>Protocolo</dt><dd>{success.protocol}</dd><dt>Data da inscrição</dt><dd>{new Date(success.receivedAt).toLocaleString("pt-BR")}</dd><dt>Status</dt><dd>{success.status === "received" ? "Recebida" : success.status}</dd></dl></section> : <>
-      {options && !options.enabled && <p className="enroll-state" role="status">{options.windowState === "scheduled" ? "As inscrições da 2ª edição abrem em 19/12/2026 às 23h59min59s, horário de Brasília." : options.windowState === "closed" ? "O período de inscrições da 2ª edição foi encerrado." : "As inscrições não estão disponíveis no momento."}</p>}
+      {options && !options.enabled && <p className="enroll-state" role="status">{options.windowState === "scheduled" ? "As inscrições da 2ª edição abrem em 20/12/2026 às 12h, horário de Brasília." : options.windowState === "closed" ? "O período de inscrições da 2ª edição foi encerrado." : "As inscrições não estão disponíveis no momento."}</p>}
       {error && <div className="enroll-alert" role="alert">{error}</div>}
       <form className="enroll-form" onSubmit={submit} aria-label="Formulário de inscrição">
         <fieldset disabled={!options?.enabled || submitting}><legend>Dados do participante</legend>
@@ -168,6 +169,7 @@ export function RegistrationPage() {
           <label htmlFor="enroll-birth-date">Data de nascimento</label><input id="enroll-birth-date" name="birthDate" type="date" autoComplete="bday" required />
           <label htmlFor="enroll-school">Nome da escola</label><input id="enroll-school" name="schoolName" autoComplete="organization" required />
           <label htmlFor="enroll-level">Nível escolar</label><select id="enroll-level" name="schoolLevel" required defaultValue=""><option value="" disabled>Selecione</option>{options?.schoolLevels.map((level) => <option key={level} value={level}>{level}</option>)}</select>
+          <label htmlFor="enroll-state">Estado (UF)</label><select id="enroll-state" name="state" required defaultValue=""><option value="" disabled>Selecione o estado</option>{BRAZIL_STATES.map(({ code, name }) => <option key={code} value={code}>{name} ({code})</option>)}</select>
           <div className="enroll-field-grid"><div><label htmlFor="enroll-email">E-mail</label><input id="enroll-email" name="email" type="email" autoComplete="email" required /></div><div><label htmlFor="enroll-phone">Telefone</label><input id="enroll-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={updatePhone} placeholder="(00) 00000-0000" required /></div></div>
         </fieldset>
         <fieldset className="enroll-consents" disabled={!options?.enabled || submitting}><legend>Confirmação</legend>

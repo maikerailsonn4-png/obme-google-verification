@@ -5,6 +5,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { obmeActivity, obmeAnswers, obmeCategories, obmeExamAttempts, obmeExamCalculationFiles, obmePrivacyRequests, obmeRegistrations, obmeSessions, obmeSettings, obmeUsers, type ObmeUser } from "../../drizzle/schema";
 import { DEFAULT_OBME_PRIVACY_NOTICE, OBME_PRIVACY_CHANNEL, OBME_TERMS_VERSION } from "../../shared/obmePrivacy";
+import { BRAZIL_STATES, brazilStateName } from "../../shared/brazilStates";
 import { questionNumberFromCalculationFileName } from "../../shared/obmeExamFiles";
 import { storageGetSignedUrl } from "../storage";
 import { gradeExam } from "./obmeExamScoring";
@@ -168,6 +169,11 @@ function registrationNotice(config: RegistrationConfig) {
 }
 function registrationNoticeVersion(config: RegistrationConfig) {
   return createHash("sha256").update(registrationNotice(config)).digest("hex").slice(0, 24);
+}
+function csvCell(value: unknown) {
+  const text = String(value ?? "");
+  const safe = /^[\s\u0000-\u001f]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 function cookieValue(req: Request) {
   const raw = req.headers.cookie ?? "";
@@ -346,15 +352,16 @@ export function registerObmeRoutes(app: Express) {
     const birthDate = validBirthDate(req.body?.birthDate);
     const schoolName = typeof req.body?.schoolName === "string" ? req.body.schoolName.trim().replace(/\s+/g, " ") : "";
     const schoolLevel = typeof req.body?.schoolLevel === "string" ? req.body.schoolLevel.trim() : "";
+    const state = typeof req.body?.state === "string" ? req.body.state.trim().toUpperCase() : "";
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const phone = typeof req.body?.phone === "string" ? req.body.phone.replace(/\D/g, "") : "";
     const privacyAccepted = req.body?.privacyAccepted === true;
     const termsAccepted = req.body?.termsAccepted === true;
-    if (fullName.length < 3 || fullName.length > 180 || !birthDate || schoolName.length < 2 || schoolName.length > 180 || !config.schoolLevels.includes(schoolLevel) || !validEmail(email) || !/^\d{10,11}$/.test(phone) || !privacyAccepted || !termsAccepted) return fail(res, 400, "Confira os dados obrigatórios e aceite os Termos de Uso e o Aviso de Privacidade.");
+    if (fullName.length < 3 || fullName.length > 180 || !birthDate || schoolName.length < 2 || schoolName.length > 180 || !config.schoolLevels.includes(schoolLevel) || !BRAZIL_STATES.some((item) => item.code === state) || !validEmail(email) || !/^\d{10,11}$/.test(phone) || !privacyAccepted || !termsAccepted) return fail(res, 400, "Confira os dados obrigatórios e aceite os Termos de Uso e o Aviso de Privacidade.");
     const id = randomUUID();
     const protocol = `OBME-${randomBytes(12).toString("hex").toUpperCase()}`;
     const createdAt = new Date();
-    const payload = { fullName, birthDate: birthDate.toISOString().slice(0, 10), schoolName, schoolLevel, email, phone };
+    const payload = { fullName, birthDate: birthDate.toISOString().slice(0, 10), schoolName, schoolLevel, state, email, phone };
     const encrypted = encryptRegistration(payload);
     try {
       await db.insert(obmeRegistrations).values({ id, protocol, editionSlug: SECOND_REGISTRATION_EDITION, payloadCiphertext: encrypted.ciphertext, payloadIv: encrypted.iv, payloadAuthTag: encrypted.tag, status: "received", privacyNoticeVersion: registrationNoticeVersion(config), privacyAcceptedAt: createdAt, termsVersion: OBME_TERMS_VERSION, termsAcceptedAt: createdAt, guardianConsentAt: null, guardianConsentVersion: null });
@@ -526,15 +533,48 @@ export function registerObmeRoutes(app: Express) {
       try {
         const data = decryptRegistration(row);
         const created = row.createdAt.getTime();
-        const combined = [data.fullName, data.schoolName, data.schoolLevel, row.protocol].map((value) => String(value ?? "").toLocaleLowerCase("pt-BR"));
+        const combined = [data.fullName, data.schoolName, data.schoolLevel, data.state, row.protocol].map((value) => String(value ?? "").toLocaleLowerCase("pt-BR"));
         if (status && row.status !== status || from && created < from.getTime() || to && created > to.getTime()) return [];
         if (q && !combined.some((value) => value.includes(q))) return [];
         if (school && !String(data.schoolName ?? "").toLocaleLowerCase("pt-BR").includes(school)) return [];
         if (schoolLevel && data.schoolLevel !== schoolLevel) return [];
-        return [{ id: row.id, protocol: row.protocol, editionSlug: effectiveRegistrationEdition(row.editionSlug), fullName: data.fullName, schoolName: data.schoolName, schoolLevel: data.schoolLevel, createdAt: row.createdAt, status: row.status }];
+        return [{ id: row.id, protocol: row.protocol, editionSlug: effectiveRegistrationEdition(row.editionSlug), fullName: data.fullName, schoolName: data.schoolName, schoolLevel: data.schoolLevel, state: data.state, createdAt: row.createdAt, status: row.status }];
       } catch { return []; }
     });
     res.set("Cache-Control", "private, no-store").json({ items: filtered.slice((page - 1) * pageSize, page * pageSize), total: filtered.length, page, pageSize });
+  }));
+  app.get("/api/obme/admin/registrations/export.csv", wrap(async (req, res) => {
+    const user = await currentUser(req); if (!requireUser(user, res)) return;
+    if (!isOperator(user)) return fail(res, 403, "Acesso restrito a RM VISION e administradores autorizados.");
+    const db = await getDb(); if (!db) return fail(res, 503, "Banco de dados indisponível.");
+    const edition = typeof req.query.edition === "string" ? req.query.edition : FIRST_REGISTRATION_EDITION;
+    if (![FIRST_REGISTRATION_EDITION, SECOND_REGISTRATION_EDITION].includes(edition as typeof FIRST_REGISTRATION_EDITION)) return fail(res, 400, "Edição inválida.");
+    const status = typeof req.query.status === "string" ? req.query.status : "";
+    if (status && !["received", "pending", "confirmed", "cancelled"].includes(status)) return fail(res, 400, "Filtro de status inválido.");
+    const from = typeof req.query.from === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.from) ? new Date(`${req.query.from}T00:00:00Z`) : null;
+    const to = typeof req.query.to === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.to) ? new Date(`${req.query.to}T23:59:59.999Z`) : null;
+    const all = await db.select().from(obmeRegistrations).orderBy(desc(obmeRegistrations.createdAt)).limit(5001);
+    if (all.length > 5000) return fail(res, 413, "Há mais de 5.000 inscrições; use primeiro um período mais curto.");
+    const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 120).toLocaleLowerCase("pt-BR") : "";
+    const school = typeof req.query.school === "string" ? req.query.school.trim().slice(0, 120).toLocaleLowerCase("pt-BR") : "";
+    const schoolLevel = typeof req.query.schoolLevel === "string" ? req.query.schoolLevel.trim() : "";
+    const rows = all.flatMap((row) => {
+      if (effectiveRegistrationEdition(row.editionSlug) !== edition) return [];
+      try {
+        const data = decryptRegistration(row);
+        const created = row.createdAt.getTime();
+        const combined = [data.fullName, data.schoolName, data.schoolLevel, data.state, row.protocol].map((value) => String(value ?? "").toLocaleLowerCase("pt-BR"));
+        if (status && row.status !== status || from && created < from.getTime() || to && created > to.getTime()) return [];
+        if (q && !combined.some((value) => value.includes(q))) return [];
+        if (school && !String(data.schoolName ?? "").toLocaleLowerCase("pt-BR").includes(school)) return [];
+        if (schoolLevel && data.schoolLevel !== schoolLevel) return [];
+        return [{ protocol: row.protocol, fullName: data.fullName, birthDate: data.birthDate, schoolName: data.schoolName, schoolLevel: data.schoolLevel, state: data.state, email: data.email, phone: data.phone, createdAt: row.createdAt.toISOString(), status: row.status }];
+      } catch { return []; }
+    });
+    const columns = ["Protocolo", "Nome completo", "Data de nascimento", "Escola", "Nível escolar", "UF", "Estado", "E-mail", "Telefone", "Recebida em (UTC)", "Status"];
+    const csv = `\uFEFF${[columns, ...rows.map((row) => [row.protocol, row.fullName, row.birthDate, row.schoolName, row.schoolLevel, row.state, brazilStateName(String(row.state ?? "")), row.email, row.phone, row.createdAt, row.status])].map((record) => record.map(csvCell).join(",")).join("\r\n")}`;
+    await audit(db, user.id, "registration.report.exported", "registration_report", null, { edition, count: rows.length });
+    res.status(200).set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="obme-inscricoes-${edition}.csv"`, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" }).send(csv);
   }));
   app.get("/api/obme/admin/registrations/:id", wrap(async (req, res) => {
     const user = await currentUser(req); if (!requireUser(user, res)) return;
