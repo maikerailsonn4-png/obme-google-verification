@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, Router as WouterRouter, useLocation } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import AdminPage from "./pages/AdminPage";
@@ -15,6 +15,7 @@ import DocumentCenterPage from "@/pages/DocumentCenterPage";
 import PublicDocumentsPage from "@/pages/PublicDocumentsPage";
 import ParticipantPortalPage from "@/pages/ParticipantPortalPage";
 import { getSeoMetadata, SEO_ORIGIN } from "../../shared/seo";
+import { ADMIN_PANEL_LOCK_UNTIL, isAdminPanelLocked } from "../../shared/obmeAdminAccess";
 
 function SyncRouteMetadata() {
   const [pathname] = useLocation();
@@ -65,11 +66,12 @@ function Router({ initialPath }: { initialPath?: string }) {
 
 function RouteContent() {
   const [pathname] = useLocation();
-  const isAdminPath = pathname.toLowerCase() === "/admin" || pathname.toLowerCase().startsWith("/admin/");
+  const normalizedPath = pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  const isAdminPath = normalizedPath === "/admin" || normalizedPath.startsWith("/admin/");
   return (
     <>
     <SyncRouteMetadata />
-    {isAdminPath ? <AdminPage /> :
+    {isAdminPath ? <AdminPage /> : normalizedPath === "/login" ? <AdminLoginGate /> :
     <Switch>
       <Route path="/" component={HomeInstitutional} />
       <Route path="/inscricao" component={RegistrationPage} />
@@ -103,6 +105,16 @@ function RouteContent() {
     </Switch>}
     </>
   );
+}
+
+function AdminLoginGate() {
+  const [locked, setLocked] = useState(() => isAdminPanelLocked());
+  useEffect(() => {
+    if (!locked) return;
+    const timer = window.setTimeout(() => setLocked(false), Math.max(0, ADMIN_PANEL_LOCK_UNTIL - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [locked]);
+  return locked ? null : <Login />;
 }
 
 export default function App({ initialPath }: { initialPath?: string } = {}) {

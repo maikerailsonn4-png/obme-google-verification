@@ -26,6 +26,7 @@ export function createApp() {
     if (!isAdminPanelLocked()) return next();
     const path = req.path.toLowerCase();
     const adminPath = path === "/api/obme/admin" || path.startsWith("/api/obme/admin/")
+      || path === "/api/obme/login"
       || path === "/api/obme/document-central" || path.startsWith("/api/obme/document-central/")
       || path === "/api/obme/categories"
       || path === "/api/obme/answers"
