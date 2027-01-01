@@ -63,7 +63,7 @@ export default function PublicDocumentsPage({ kind, editionSlug, levelSlug }: { 
   const fileUrl = document?.fileUrl ?? "";
 
   return <main className="public-document-page">
-    <header className="public-document-header"><Link href="/" className="public-document-brand"><span className="public-document-mark"><img src="/assets/obme-logo.jpg" alt="" /></span><span><strong>OBME</strong><small>Olimpíada Brasileira de Matemática e Exatas</small></span></Link><Link href="/" className="public-document-back"><ArrowLeft size={16} />Página inicial</Link></header>
+    <header className="public-document-header"><Link href="/" className="public-document-brand"><span className="public-document-mark"><img src="/assets/obme-logo-2026.png" alt="" /></span><span><strong>OBME</strong><small>Olimpíada Brasileira de Matemática e Exatas</small></span></Link><Link href="/" className="public-document-back"><ArrowLeft size={16} />Página inicial</Link></header>
     <div className="public-document-content">
       {loading ? <section className="public-document-state"><span className="document-loader" /><p>Carregando material publicado…</p></section> : notFound || !document ? <section className="public-document-state public-document-not-found"><FileText size={30} /><span className="section-index">MATERIAL NÃO DISPONÍVEL</span><h1>{label} não encontrada</h1><p>Este documento não existe, não foi publicado ou foi despublicado.</p><Link className="button button-dark" href="/"><ArrowLeft size={16} />Voltar ao site</Link></section> : <>
         <section className="public-document-title-card">

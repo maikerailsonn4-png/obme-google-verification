@@ -273,3 +273,20 @@ body{background:#f5f7f4;color:#15241f}
 .calculation-admin-heading{margin:22px 0 10px;font-size:13px;color:#294635}.exam-calculation-list a{white-space:nowrap}
 
 .calculation-question-groups{display:grid;gap:10px}.calculation-question-group{padding:12px;border:1px solid #e8e7e3;background:#fbfaf8}.calculation-question-group h4{margin:0 0 8px;font-size:11px;color:#294635}.calculation-question-group .exam-calculation-list{gap:5px}
+
+
+/* Countdown compartilhado da abertura das inscrições */
+.registration-countdown{width:min(100%,520px);margin:20px auto 16px;text-align:center}
+.registration-countdown__title{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.04em}
+.registration-countdown__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.registration-countdown__unit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:78px;padding:10px 6px;border:1px solid #d7d9d7;border-radius:10px;background:#fff;color:#18231f}
+.registration-countdown__value{font-size:clamp(22px,4vw,32px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.registration-countdown__label{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#737b76}
+.registration-countdown__copy{margin:10px 0 0;font-size:10px;line-height:1.55;color:inherit}
+.registration-countdown__copy time{font-weight:750}
+.registration-countdown--home{margin:18px 0 13px;text-align:left;color:#fff}
+.registration-countdown--home .registration-countdown__unit{border-color:#ffffff35;background:#ffffff0d;color:#fff}
+.registration-countdown--home .registration-countdown__label{color:#d4d8dc}
+.registration-countdown--registration{margin:0 0 24px;text-align:left;color:#202722}
+.registration-countdown--registration .registration-countdown__grid{max-width:520px}
+@media(max-width:480px){.registration-countdown__grid{gap:5px}.registration-countdown__unit{min-height:70px;padding:8px 3px}.registration-countdown__value{font-size:24px}.registration-countdown__label{font-size:7px;letter-spacing:.08em}.registration-countdown--home{margin:17px 0 10px}}

@@ -19,10 +19,17 @@ function formatTime(milliseconds: number) {
   const minutes = Math.floor((seconds % 3600) / 60);
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
+function formatDuration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours ? `${hours}h${rest ? String(rest).padStart(2, "0") : ""}` : `${rest} min`;
+}
 
 export default function ExamPage() {
   const levelNumber = Number(window.location.pathname.split("/").filter(Boolean).at(-1));
   const [exam, setExam] = useState<LevelData | null>(null);
+  const [examDurationMinutes, setExamDurationMinutes] = useState(150);
+  const [examClosesAt, setExamClosesAt] = useState<string | null>(null);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [fullName, setFullName] = useState("");
@@ -31,7 +38,7 @@ export default function ExamPage() {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [lockedAnswers, setLockedAnswers] = useState<Record<string, number>>({});
   const [current, setCurrent] = useState(0);
-  const [remaining, setRemaining] = useState(7 * 60 * 60 * 1000);
+  const [remaining, setRemaining] = useState(2 * 60 * 60 * 1000 + 30 * 60 * 1000);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -48,10 +55,12 @@ export default function ExamPage() {
 
   useEffect(() => {
     let active = true;
-    request<{ exam: LevelData; administrator: boolean; examOpen: boolean }>(`/api/obme/exam/catalog/${levelNumber}`)
-      .then(({ exam: loadedExam, administrator, examOpen }) => {
+    request<{ exam: LevelData; administrator: boolean; examOpen: boolean; durationMinutes?: number; closesAt?: string | null }>(`/api/obme/exam/catalog/${levelNumber}`)
+      .then(({ exam: loadedExam, administrator, examOpen, durationMinutes, closesAt }) => {
         if (!active) return;
         setExam(loadedExam);
+        setExamDurationMinutes(durationMinutes ?? 150);
+        setExamClosesAt(closesAt ?? null);
         if (administrator && !examOpen) setPreviewMode(true);
       })
       .catch((reason: Error) => { if (active) setCatalogError(reason.message); })
@@ -214,16 +223,16 @@ export default function ExamPage() {
   const selectedFiles = selectedFilesByQuestion[questionKey] ?? [];
 
   if (previewMode) return <div className="exam-page">
-    <header className="exam-header"><Link href="/" className="exam-brand"><img src="/assets/obme-logo.jpg" alt="OBME" /><span><strong>OBME</strong><small>Pré-visualização · {exam.title.split(" - ").slice(-1)[0]}</small></span></Link><button type="button" className="exam-secondary" onClick={() => setPreviewMode(false)}>Sair da prévia</button></header>
+    <header className="exam-header"><Link href="/" className="exam-brand"><img src="/assets/obme-logo-2026.png" alt="OBME" /><span><strong>OBME</strong><small>Pré-visualização · {exam.title.split(" - ").slice(-1)[0]}</small></span></Link><button type="button" className="exam-secondary" onClick={() => setPreviewMode(false)}>Sair da prévia</button></header>
     <main className="exam-main"><section className="exam-workspace exam-preview-workspace"><p className="exam-kicker">MODO DE CONFERÊNCIA · RM VISION</p><h1 className="exam-preview-title">{exam.title}</h1><div className="exam-notice"><strong>Pré-visualização administrativa somente para leitura</strong><span>Acesso liberado após validação da sessão administrativa no servidor. Esta visualização não inicia cronômetro, não salva respostas e não cria tentativa de participante.</span></div>
       {exam.questions.map((item) => <article className="exam-question-card exam-preview-question" key={item.number}><p className="exam-question-label">QUESTÃO {item.number}</p><h2>{item.prompt}</h2><ol className="exam-preview-options" type="A">{item.options.map((option, index) => <li key={`${item.number}-${index}`}>{option}</li>)}</ol></article>)}
     </section></main><footer className="exam-footer">© OBME · Olimpíada Brasileira de Matemática e Exatas</footer>
   </div>;
 
   return <div className="exam-page">
-    <header className="exam-header"><Link href="/" className="exam-brand"><img src="/assets/obme-logo.jpg" alt="OBME" /><span><strong>OBME</strong><small>Prova digital · {exam.title.split(" - ").slice(-1)[0]}</small></span></Link>{session && !submitted && <div className={`exam-clock ${remaining < 30 * 60 * 1000 ? "exam-clock-low" : ""}`} aria-live="polite"><small>TEMPO RESTANTE</small><strong>{formatTime(remaining)}</strong></div>}</header>
+    <header className="exam-header"><Link href="/" className="exam-brand"><img src="/assets/obme-logo-2026.png" alt="OBME" /><span><strong>OBME</strong><small>Prova digital · {exam.title.split(" - ").slice(-1)[0]}</small></span></Link>{session && !submitted && <div className={`exam-clock ${remaining < 30 * 60 * 1000 ? "exam-clock-low" : ""}`} aria-live="polite"><small>TEMPO RESTANTE</small><strong>{formatTime(remaining)}</strong></div>}</header>
     <main className="exam-main">
-      {!session ? <section className="exam-card exam-entry"><p className="exam-kicker">OLIMPÍADA BRASILEIRA DE MATEMÁTICA E EXATAS</p><h1>{exam.title}</h1><p>Cada participante faz sua própria tentativa, informando o nome completo e e-mail. Cada sessão salva separadamente as respostas e o prazo de até sete horas. A prova encerra para participantes no domingo, 6 de dezembro, às 23h59min59s (horário de Brasília); depois desse horário, somente administradores autenticados poderão consultar as questões.</p><p>Em cada questão há um botão para enviar fotos ou arquivos dos cálculos. Você pode enviar quantos arquivos precisar, até 4 MB cada e 1 GB no total da tentativa; os anexos ficam vinculados à questão para consulta pela administração autorizada.</p><div className="exam-notice"><strong>Antes de começar</strong><span>Suas respostas serão salvas automaticamente. O envio dos cálculos é opcional, e os arquivos são cifrados e armazenados de forma privada.</span></div>
+      {!session ? <section className="exam-card exam-entry"><p className="exam-kicker">OLIMPÍADA BRASILEIRA DE MATEMÁTICA E EXATAS</p><h1>{exam.title}</h1><p>Cada participante faz sua própria tentativa, informando o nome completo e e-mail. Cada sessão salva separadamente as respostas e tem duração de {formatDuration(examDurationMinutes)}. O período oficial termina {examClosesAt ? `em ${new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(examClosesAt))}` : "na data definida por RM VISION"}, horário de Brasília. Depois do encerramento, participantes não podem iniciar ou continuar; administradores autorizados podem consultar a prova.</p><p>Em cada questão há um botão para enviar fotos ou arquivos dos cálculos. Você pode enviar quantos arquivos precisar, até 4 MB cada e 1 GB no total da tentativa; os anexos ficam vinculados à questão para consulta pela administração autorizada.</p><div className="exam-notice"><strong>Antes de começar</strong><span>Suas respostas serão salvas automaticamente. O envio dos cálculos é opcional, e os arquivos são cifrados e armazenados de forma privada.</span></div>
         <form className="exam-form" onSubmit={start}><label>Nome completo<input name="fullName" autoComplete="name" minLength={3} maxLength={180} required value={fullName} onChange={(event) => setFullName(event.target.value)} /></label><label>E-mail<input name="email" type="email" autoComplete="email" maxLength={320} required value={email} onChange={(event) => setEmail(event.target.value)} /></label>{error && <p className="exam-error" role="alert">{error}</p>}<button className="exam-primary" type="submit" disabled={loading}>{loading ? "Carregando…" : "Entrar na prova"}</button></form>
       </section> : submitted ? <section className="exam-card exam-finished"><p className="exam-kicker">PROVA FINALIZADA</p><h1>Suas respostas foram registradas.</h1><p>A tentativa do Nível {levelNumber} foi encerrada. Você respondeu {answeredCount} de {exam.questions.length} questões.</p>{error && <p className="exam-error" role="alert">{error}</p>}<Link className="exam-primary" href="/">Voltar ao site</Link></section> : <section className="exam-workspace">
         <div className="exam-topline"><div><p className="exam-kicker">NÍVEL {levelNumber} · {exam.questions.length} QUESTÕES</p><h1>{exam.title}</h1></div><div className="exam-save-state" aria-live="polite">{saving || autoSaving ? "Salvando…" : "Progresso salvo"}</div></div>

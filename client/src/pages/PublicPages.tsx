@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { api, type Answer, type Category, type SiteMode, type ObmeUser, formatDate } from "@/lib/obme-api";
 
-const LOGO = "/assets/obme-logo.jpg";
+const LOGO = "/assets/obme-logo-2026.png";
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return <Link href="/" className={`brand ${compact ? "brand-compact" : ""}`} aria-label="OBME — página inicial">

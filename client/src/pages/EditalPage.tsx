@@ -35,7 +35,7 @@ function Clause({ number, children }: { number: string; children: React.ReactNod
 export default function EditalPage() {
   return <div className="edital-page" id="top">
     <header className="edital-header">
-      <Link href="/" className="edital-brand" aria-label="Voltar à página inicial OBME"><img src="/assets/obme-logo.jpg" alt="" /><span><strong>OBME</strong><small>Olimpíada Brasileira de Matemática e Exatas</small></span></Link>
+      <Link href="/" className="edital-brand" aria-label="Voltar à página inicial OBME"><img src="/assets/obme-logo-2026.png" alt="" /><span><strong>OBME</strong><small>Olimpíada Brasileira de Matemática e Exatas</small></span></Link>
       <nav aria-label="Navegação do edital"><Link href="/">Início</Link><Link href="/inscricao" className="edital-nav-cta">Inscreva-se <ArrowRight size={15} /></Link></nav>
     </header>
 

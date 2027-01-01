@@ -39,11 +39,11 @@ function SyncRouteMetadata() {
     setMeta("og:title", metadata.title, "property");
     setMeta("og:description", metadata.description, "property");
     setMeta("og:url", canonicalUrl, "property");
-    setMeta("og:image", `${SEO_ORIGIN}/assets/obme-logo.jpg`, "property");
+    setMeta("og:image", `${SEO_ORIGIN}/assets/obme-logo-2026.png`, "property");
     setMeta("twitter:card", "summary", "name");
     setMeta("twitter:title", metadata.title);
     setMeta("twitter:description", metadata.description);
-    setMeta("twitter:image", `${SEO_ORIGIN}/assets/obme-logo.jpg`);
+    setMeta("twitter:image", `${SEO_ORIGIN}/assets/obme-logo-2026.png`);
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (metadata.robots.startsWith("index")) {
       if (!canonical) {
@@ -86,6 +86,7 @@ function Router({ initialPath }: { initialPath?: string }) {
       <Route path="/admin/obme/portal" component={AdminPage} />
       <Route path="/admin/obme/inscricoes" component={AdminPage} />
       <Route path="/admin/obme/resultados" component={AdminPage} />
+      <Route path="/admin/obme/prova" component={AdminPage} />
       <Route path="/admin/ptpivation/567890/inscricao" component={AdminPage} />
       <Route path="/admin/usuarios" component={AdminPage} />
       <Route path="/admin/configuracoes" component={AdminPage} />

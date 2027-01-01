@@ -5,13 +5,12 @@ import { and, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { obmeActivity, obmeExamAttempts, obmeExamCalculationFiles, obmeSettings, obmeSessions, obmeUsers } from "../../drizzle/schema";
 import examCatalog from "../../shared/obmeExams.json";
-import { EXAM_CLOSES_AT, examDeadline, isExamWindow } from "../../shared/obmeExamSchedule";
+import { DEFAULT_EXAM_DURATION_MINUTES, EXAM_CONFIG_KEY, examDeadline, isExamWindow, parseExamSchedule, type ExamSchedule } from "../../shared/obmeExamSchedule";
 import { parseQuestionNumber, questionNumberFromCalculationFileName } from "../../shared/obmeExamFiles";
 import { parsePrintScreenState, printScreenBanSettingKey, printScreenSignalSettingKey, recordPrintScreenSignal } from "./examCapturePolicy";
 import { storagePutPrivate } from "../storage";
 
 const COOKIE = "obme_exam_session";
-const DURATION_MS = 7 * 60 * 60 * 1000;
 const LEVELS = new Set(["1", "2", "3"]);
 const MAX_CALCULATION_BYTES = 4 * 1024 * 1024;
 const MAX_CALCULATION_TOTAL_BYTES = 1024 * 1024 * 1024;
@@ -50,17 +49,26 @@ function adminCookieToken(req: Request) {
   }
   return "";
 }
-async function isAdministrator(req: Request) {
+async function adminIdentity(req: Request) {
   const token = adminCookieToken(req);
-  if (!/^[a-f0-9]{64}$/i.test(token)) return false;
+  if (!/^[a-f0-9]{64}$/i.test(token)) return null;
   const db = await getDb();
-  if (!db) return false;
-  const rows = await db.select({ role: obmeUsers.role, status: obmeUsers.status, mustChangePassword: obmeUsers.mustChangePassword, expiresAt: obmeSessions.expiresAt, revokedAt: obmeSessions.revokedAt })
+  if (!db) return null;
+  const rows = await db.select({ id: obmeUsers.id, role: obmeUsers.role, status: obmeUsers.status, mustChangePassword: obmeUsers.mustChangePassword, expiresAt: obmeSessions.expiresAt, revokedAt: obmeSessions.revokedAt })
     .from(obmeSessions).innerJoin(obmeUsers, eq(obmeSessions.userId, obmeUsers.id))
     .where(eq(obmeSessions.tokenHash, hashToken(token))).limit(1);
   const row = rows[0];
-  return Boolean(row && row.status === "active" && (row.role === "rm_vision" || row.role === "admin") && !row.mustChangePassword && !row.revokedAt && row.expiresAt.getTime() > Date.now());
+  return row && row.status === "active" && (row.role === "rm_vision" || row.role === "admin") && !row.mustChangePassword && !row.revokedAt && row.expiresAt.getTime() > Date.now() ? row : null;
 }
+async function loadExamConfig(): Promise<ExamSchedule | null> {
+  try {
+    const db = await getDb(); if (!db) return null;
+    const rows = await db.select({ value: obmeSettings.value }).from(obmeSettings).where(eq(obmeSettings.key, EXAM_CONFIG_KEY)).limit(1);
+    if (!rows[0]) return null;
+    return parseExamSchedule(JSON.parse(rows[0].value));
+  } catch { return null; }
+}
+
 function encryptParticipant(fullName: string, email: string) {
   const key = encryptionKey();
   if (!key) throw new Error("A chave de proteção dos dados ainda não está configurada.");
@@ -102,12 +110,12 @@ async function attemptByToken(req: Request) {
   const rows = await db.select().from(obmeExamAttempts).where(eq(obmeExamAttempts.tokenHash, hashToken(token))).limit(1);
   return rows[0] ?? null;
 }
-function setSessionCookie(res: Response, token: string) {
-  res.cookie(COOKIE, token, { httpOnly: true, secure: true, sameSite: "none", path: "/api/obme/exam", maxAge: DURATION_MS });
+function setSessionCookie(res: Response, token: string, durationMinutes: number) {
+  res.cookie(COOKIE, token, { httpOnly: true, secure: true, sameSite: "none", path: "/api/obme/exam", maxAge: durationMinutes * 60 * 1000 });
 }
-function publicSession(row: typeof obmeExamAttempts.$inferSelect) {
+function publicSession(row: typeof obmeExamAttempts.$inferSelect, closesAt = 0) {
   const now = Date.now();
-  const deadlineAt = examDeadline(row.deadlineAt);
+  const deadlineAt = examDeadline(row.deadlineAt, closesAt);
   const remainingMs = Math.max(0, deadlineAt.getTime() - now);
   return {
     attemptId: row.id,
@@ -134,23 +142,59 @@ function validCalculationFile(type: string, bytes: Buffer) {
 }
 
 export function registerObmeExamRoutes(app: Express) {
+  app.get("/api/obme/admin/exam-settings", async (req, res) => {
+    const identity = await adminIdentity(req);
+    if (!identity) return fail(res, 401, "Sessão administrativa inválida.");
+    const config = await loadExamConfig();
+    if (identity.role !== "rm_vision") return fail(res, 403, "Acesso à configuração não autorizado.");
+    const db = await getDb(); if (!db) return fail(res, 503, "Banco de dados indisponível.");
+    const admins = await db.select({ id: obmeUsers.id, name: obmeUsers.fullName, email: obmeUsers.email }).from(obmeUsers).where(and(eq(obmeUsers.role, "admin"), eq(obmeUsers.status, "active")));
+    const opensAt = config?.opensAt ?? Date.now() + 86_400_000;
+    const closesAt = config?.closesAt ?? opensAt + 7 * 86_400_000;
+    const durationMinutes = config?.durationMinutes ?? DEFAULT_EXAM_DURATION_MINUTES;
+    const authorized = new Set(config?.authorizedAdminIds ?? []);
+    return res.set("Cache-Control", "no-store").json({ opensAt: new Date(opensAt).toISOString(), closesAt: new Date(closesAt).toISOString(), durationMinutes, authorizedAdmins: admins.map((admin) => ({ ...admin, email: admin.email ?? "", enabled: authorized.has(admin.id) })) });
+  });
+  app.patch("/api/obme/admin/exam-settings", async (req, res) => {
+    if (!sameOrigin(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
+    const identity = await adminIdentity(req);
+    if (!identity || identity.role !== "rm_vision") return fail(res, 403, "Somente RM Vision pode configurar a prova.");
+    const db = await getDb(); if (!db) return fail(res, 503, "Banco de dados indisponível.");
+    const body = req.body ?? {};
+    const parsed = parseExamSchedule({ opensAt: body.opensAt, closesAt: body.closesAt, durationMinutes: body.durationMinutes ?? DEFAULT_EXAM_DURATION_MINUTES, authorizedAdminIds: body.authorizedAdminIds });
+    if (!parsed) return fail(res, 400, "Datas, duração ou administradores inválidos.");
+    const ids = parsed.authorizedAdminIds;
+    if (ids.length) {
+      const activeAdmins = await db.select({ id: obmeUsers.id }).from(obmeUsers).where(and(eq(obmeUsers.role, "admin"), eq(obmeUsers.status, "active")));
+      const eligible = new Set(activeAdmins.map((row) => row.id));
+      if (ids.some((id) => !eligible.has(id))) return fail(res, 400, "A prévia só pode ser concedida a administradores ativos.");
+    }
+    const value = JSON.stringify({ opensAt: new Date(parsed.opensAt).toISOString(), closesAt: new Date(parsed.closesAt).toISOString(), durationMinutes: parsed.durationMinutes, authorizedAdminIds: ids });
+    await db.insert(obmeSettings).values({ key: EXAM_CONFIG_KEY, value, updatedBy: identity.id }).onDuplicateKeyUpdate({ set: { value, updatedBy: identity.id, updatedAt: new Date() } });
+    return res.set("Cache-Control", "no-store").json({ opensAt: new Date(parsed.opensAt).toISOString(), closesAt: new Date(parsed.closesAt).toISOString(), durationMinutes: parsed.durationMinutes, authorizedAdmins: (await db.select({ id: obmeUsers.id, name: obmeUsers.fullName, email: obmeUsers.email }).from(obmeUsers).where(and(eq(obmeUsers.role, "admin"), eq(obmeUsers.status, "active")))).map((admin) => ({ ...admin, email: admin.email ?? "", enabled: ids.includes(admin.id) })) });
+  });
   app.get("/api/obme/exam/catalog/:level", async (req, res) => {
     const level = String(req.params.level);
     if (!LEVELS.has(level)) return fail(res, 404, "Nível de prova não encontrado.");
     const now = new Date();
-    const administrator = await isAdministrator(req);
-    if (!isExamWindow(now) && !administrator) return fail(res, 403, "A prova está disponível somente durante o período oficial. Após o encerramento, apenas administradores autenticados poderão consultá-la.");
+    const config = await loadExamConfig();
+    const identity = await adminIdentity(req);
+    const administrator = Boolean(identity && (identity.role === "rm_vision" || (identity.role === "admin" && config?.authorizedAdminIds.includes(identity.id))));
+    const examOpen = isExamWindow(now, config);
+    if (identity?.role === "admin" && !administrator) return fail(res, 403, "Acesso de prévia não autorizado.");
+    if (!examOpen && !administrator) return fail(res, 403, "A prova está disponível somente durante o período oficial. Após o encerramento, apenas administradores autenticados poderão consultá-la.");
     const exam = examCatalog.levels.find((item) => item.level === Number(level));
     if (!exam) return fail(res, 404, "Nível de prova não encontrado.");
-    return res.set("Cache-Control", "private, no-store").json({ exam, administrator, examOpen: isExamWindow(now) });
+    return res.set("Cache-Control", "private, no-store").json({ exam, administrator, examOpen, durationMinutes: config?.durationMinutes ?? DEFAULT_EXAM_DURATION_MINUTES, closesAt: config ? new Date(config.closesAt).toISOString() : null });
   });
 
   app.get("/api/obme/exam/calculations", async (req, res) => {
     const attempt = await attemptByToken(req);
     if (!attempt) return fail(res, 401, "Sessão de prova não encontrada.");
+    const config = await loadExamConfig(); if (!config) return fail(res, 503, "Configuração da prova indisponível.");
     const db = await getDb();
     if (!db) return fail(res, 503, "Banco de dados indisponível.");
-    if (Date.now() >= EXAM_CLOSES_AT || attempt.submittedAt || attempt.deadlineAt.getTime() <= Date.now()) return fail(res, 410, "O prazo para consultar os anexos terminou.");
+    if (Date.now() >= config.closesAt || attempt.submittedAt || examDeadline(attempt.deadlineAt, config.closesAt).getTime() <= Date.now()) return fail(res, 410, "O prazo para consultar os anexos terminou.");
     const rows = await db.select().from(obmeExamCalculationFiles).where(eq(obmeExamCalculationFiles.attemptId, attempt.id)).orderBy(obmeExamCalculationFiles.createdAt);
     return res.set("Cache-Control", "private, no-store").json({ files: rows.map(({ id, fileName, mediaType, byteSize, createdAt }) => ({ id, questionNumber: questionNumberFromCalculationFileName(fileName), fileName, mediaType, byteSize, createdAt })) });
   });
@@ -159,7 +203,8 @@ export function registerObmeExamRoutes(app: Express) {
     if (!sameOrigin(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
     const attempt = await attemptByToken(req);
     if (!attempt) return fail(res, 401, "Sessão de prova não encontrada.");
-    if (attempt.submittedAt || attempt.deadlineAt.getTime() <= Date.now() || Date.now() >= EXAM_CLOSES_AT) return fail(res, 410, "O prazo para enviar cálculos terminou.");
+    const config = await loadExamConfig(); if (!config) return fail(res, 503, "Configuração da prova indisponível.");
+    if (attempt.submittedAt || examDeadline(attempt.deadlineAt, config.closesAt).getTime() <= Date.now() || Date.now() >= config.closesAt) return fail(res, 410, "O prazo para enviar cálculos terminou.");
     const questions = examCatalog.levels.find((item) => item.level === Number(attempt.level))?.questions ?? [];
     const questionNumber = parseQuestionNumber(req.get("x-question-number"), questions.map((question) => question.number));
     if (questionNumber === null) return fail(res, 400, "Selecione uma questão válida para associar os cálculos.");
@@ -180,12 +225,12 @@ export function registerObmeExamRoutes(app: Express) {
     try {
       await db.transaction(async (tx) => {
         const [lockedAttempt] = await tx.select({ submittedAt: obmeExamAttempts.submittedAt, deadlineAt: obmeExamAttempts.deadlineAt }).from(obmeExamAttempts).where(eq(obmeExamAttempts.id, attempt.id)).for("update");
-        if (!lockedAttempt || lockedAttempt.submittedAt || lockedAttempt.deadlineAt.getTime() <= Date.now() || Date.now() >= EXAM_CLOSES_AT) throw new Error("EXAM_UPLOAD_CLOSED");
+        if (!lockedAttempt || lockedAttempt.submittedAt || examDeadline(lockedAttempt.deadlineAt, config.closesAt).getTime() <= Date.now() || Date.now() >= config.closesAt) throw new Error("EXAM_UPLOAD_CLOSED");
         const [existing] = await tx.select({ count: sql<number>`count(*)`, totalBytes: sql<number>`coalesce(sum(${obmeExamCalculationFiles.byteSize}), 0)` }).from(obmeExamCalculationFiles).where(eq(obmeExamCalculationFiles.attemptId, attempt.id));
         if (Number(existing?.totalBytes ?? 0) + req.body.length > MAX_CALCULATION_TOTAL_BYTES) throw new Error("EXAM_UPLOAD_STORAGE_LIMIT");
         fileName = `Questao-${questionNumber}-Calculo-${Number(existing?.count ?? 0) + 1}.${extension}`;
         const stored = await storagePutPrivate(`obme/exam-calculations/${attempt.id}/question-${questionNumber}/${id}.bin`, encrypted, "application/octet-stream");
-        if (lockedAttempt.deadlineAt.getTime() <= Date.now() || Date.now() >= EXAM_CLOSES_AT) throw new Error("EXAM_UPLOAD_CLOSED");
+        if (examDeadline(lockedAttempt.deadlineAt, config.closesAt).getTime() <= Date.now() || Date.now() >= config.closesAt) throw new Error("EXAM_UPLOAD_CLOSED");
         await tx.insert(obmeExamCalculationFiles).values({ id, attemptId: attempt.id, storageKey: stored.key, fileName, mediaType, byteSize: req.body.length, iv: iv.toString("hex"), authTag: authTag.toString("hex") });
       });
     } catch (error) {
@@ -204,7 +249,9 @@ export function registerObmeExamRoutes(app: Express) {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     if (!LEVELS.has(level)) return fail(res, 400, "Nível de prova inválido.");
     if (fullName.length < 3 || fullName.length > 180 || !emailPattern.test(email) || email.length > 320) return fail(res, 400, "Informe nome completo e um e-mail válido.");
-    if (!isExamWindow(new Date())) return fail(res, 403, "A prova estará disponível de 5 de dezembro de 2026 às 08h00 até 6 de dezembro de 2026 às 23h59min59s, horário de Brasília.");
+    const config = await loadExamConfig();
+    if (!config) return fail(res, 503, "Configuração da prova indisponível.");
+    if (!isExamWindow(new Date(), config)) return fail(res, 403, "A prova não está dentro do período de participação.");
     const key = encryptionKey();
     if (!key) return fail(res, 503, "A prova está temporariamente indisponível: proteção de dados não configurada.");
     const db = await getDb();
@@ -230,23 +277,24 @@ export function registerObmeExamRoutes(app: Express) {
       participantAuthTag: participant.tag,
       answers: "{}",
       startedAt: now,
-      deadlineAt: examDeadline(new Date(now.getTime() + DURATION_MS)),
+      deadlineAt: examDeadline(new Date(now.getTime() + config.durationMinutes * 60 * 1000), config.closesAt),
       submittedAt: null,
     };
     await db.insert(obmeExamAttempts).values(row);
-    if (Date.now() >= EXAM_CLOSES_AT) {
+    if (Date.now() >= config.closesAt) {
       await db.delete(obmeExamAttempts).where(eq(obmeExamAttempts.id, id));
       return fail(res, 403, "A janela de participação foi encerrada.");
     }
-    setSessionCookie(res, token);
-    return res.status(201).set("Cache-Control", "no-store").json({ session: publicSession({ ...row, createdAt: now, updatedAt: now }) });
+    setSessionCookie(res, token, config.durationMinutes);
+    return res.status(201).set("Cache-Control", "no-store").json({ session: publicSession({ ...row, createdAt: now, updatedAt: now }, config.closesAt) });
   });
 
   app.get("/api/obme/exam/session", async (req, res) => {
     const row = await attemptByToken(req);
     if (!row) return fail(res, 401, "Sessão de prova não encontrada. Informe seus dados para começar.");
-    const deadline = examDeadline(row.deadlineAt);
-    if (Date.now() >= EXAM_CLOSES_AT) {
+    const config = await loadExamConfig(); if (!config) return fail(res, 503, "Configuração da prova indisponível.");
+    const deadline = examDeadline(row.deadlineAt, config.closesAt);
+    if (Date.now() >= config.closesAt) {
       if (!row.submittedAt) await (await getDb())?.update(obmeExamAttempts).set({ submittedAt: deadline }).where(and(eq(obmeExamAttempts.id, row.id), isNull(obmeExamAttempts.submittedAt)));
       return fail(res, 410, "O acesso dos participantes foi encerrado. Somente administradores autenticados podem consultar a prova.");
     }
@@ -258,14 +306,15 @@ export function registerObmeExamRoutes(app: Express) {
     const signalRows = db ? await db.select({ value: obmeSettings.value }).from(obmeSettings).where(eq(obmeSettings.key, printScreenSignalSettingKey(row.id))).limit(1) : [];
     const lockRows = db ? await db.select({ value: obmeSettings.value }).from(obmeSettings).where(eq(obmeSettings.key, lockedAnswersSettingKey(row.id))).limit(1) : [];
     const signalState = parsePrintScreenState(signalRows[0]?.value);
-    return res.set("Cache-Control", "no-store").json({ session: { ...publicSession(row), lockedAnswers: parseLockedAnswers(lockRows[0]?.value), printScreenSignalCount: signalState.count, captureBlocked: signalState.blocked } });
+    return res.set("Cache-Control", "no-store").json({ session: { ...publicSession(row, config.closesAt), lockedAnswers: parseLockedAnswers(lockRows[0]?.value), printScreenSignalCount: signalState.count, captureBlocked: signalState.blocked } });
   });
 
   app.post("/api/obme/exam/capture-signal", async (req, res) => {
     if (!sameOrigin(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
     const attempt = await attemptByToken(req);
     if (!attempt) return fail(res, 401, "Sessão de prova não encontrada.");
-    if (attempt.submittedAt || attempt.deadlineAt.getTime() <= Date.now() || Date.now() >= EXAM_CLOSES_AT) return fail(res, 410, "A tentativa já foi encerrada.");
+    const config = await loadExamConfig(); if (!config) return fail(res, 503, "Configuração da prova indisponível.");
+    if (attempt.submittedAt || examDeadline(attempt.deadlineAt, config.closesAt).getTime() <= Date.now() || Date.now() >= config.closesAt) return fail(res, 410, "A tentativa já foi encerrada.");
     const key = encryptionKey();
     const db = await getDb();
     if (!key || !db) return fail(res, 503, "Não foi possível registrar o sinal de segurança.");
@@ -274,7 +323,7 @@ export function registerObmeExamRoutes(app: Express) {
     try {
       await db.transaction(async (tx) => {
         const [locked] = await tx.select().from(obmeExamAttempts).where(eq(obmeExamAttempts.id, attempt.id)).for("update");
-        if (!locked || locked.submittedAt || locked.deadlineAt.getTime() <= Date.now() || Date.now() >= EXAM_CLOSES_AT) throw new Error("EXAM_CAPTURE_CLOSED");
+        if (!locked || locked.submittedAt || examDeadline(locked.deadlineAt, config.closesAt).getTime() <= Date.now() || Date.now() >= config.closesAt) throw new Error("EXAM_CAPTURE_CLOSED");
         const [stored] = await tx.select({ value: obmeSettings.value }).from(obmeSettings).where(eq(obmeSettings.key, signalKey)).limit(1).for("update");
         const result = recordPrintScreenSignal(parsePrintScreenState(stored?.value), Date.now());
         state = result.state;
@@ -284,7 +333,7 @@ export function registerObmeExamRoutes(app: Express) {
         if (!state.blocked) return;
         const participant = decryptParticipant(locked);
         const banKey = printScreenBanSettingKey(participant.email, key);
-        const banValue = JSON.stringify({ createdAt: new Date().toISOString(), expiresAt: new Date(EXAM_CLOSES_AT).toISOString(), method: "printscreen_key_signals" });
+        const banValue = JSON.stringify({ createdAt: new Date().toISOString(), expiresAt: new Date(config.closesAt).toISOString(), method: "printscreen_key_signals" });
         await tx.insert(obmeSettings).values({ key: banKey, value: banValue, updatedBy: null }).onDuplicateKeyUpdate({ set: { value: banValue, updatedBy: null, updatedAt: new Date() } });
         await tx.update(obmeExamAttempts).set({ submittedAt: new Date() }).where(and(eq(obmeExamAttempts.id, locked.id), isNull(obmeExamAttempts.submittedAt)));
         await tx.insert(obmeActivity).values({ id: randomUUID(), actorId: null, action: "exam.printscreen_signals.blocked", entityType: "exam_attempt", entityId: locked.id, details: JSON.stringify({ signalCount: state.count, method: "printscreen_key_signals" }) });
@@ -301,7 +350,8 @@ export function registerObmeExamRoutes(app: Express) {
     if (!sameOrigin(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
     const row = await attemptByToken(req);
     if (!row) return fail(res, 401, "Sessão de prova não encontrada.");
-    if (row.submittedAt || examDeadline(row.deadlineAt).getTime() <= Date.now()) return fail(res, 410, "O tempo da prova terminou. As respostas já não podem ser alteradas.");
+    const config = await loadExamConfig(); if (!config) return fail(res, 503, "Configuração da prova indisponível.");
+    if (row.submittedAt || examDeadline(row.deadlineAt, config.closesAt).getTime() <= Date.now()) return fail(res, 410, "O tempo da prova terminou. As respostas já não podem ser alteradas.");
     const answers = parseAnswers(req.body?.answers);
     if (!answers) return fail(res, 400, "Respostas inválidas.");
     const lockQuestion = req.body?.lockQuestion === undefined ? null : Number(req.body.lockQuestion);
@@ -313,7 +363,7 @@ export function registerObmeExamRoutes(app: Express) {
     try {
       await db.transaction(async (tx) => {
         const [lockedAttempt] = await tx.select().from(obmeExamAttempts).where(eq(obmeExamAttempts.id, row.id)).for("update");
-        if (!lockedAttempt || lockedAttempt.submittedAt || lockedAttempt.deadlineAt.getTime() <= Date.now() || Date.now() >= EXAM_CLOSES_AT) throw new Error("EXAM_ANSWERS_CLOSED");
+        if (!lockedAttempt || lockedAttempt.submittedAt || examDeadline(lockedAttempt.deadlineAt, config.closesAt).getTime() <= Date.now() || Date.now() >= config.closesAt) throw new Error("EXAM_ANSWERS_CLOSED");
         const lockKey = lockedAnswersSettingKey(row.id);
         const [storedLocks] = await tx.select({ value: obmeSettings.value }).from(obmeSettings).where(eq(obmeSettings.key, lockKey)).limit(1).for("update");
         const existingLocks = parseLockedAnswers(storedLocks?.value);
@@ -323,7 +373,7 @@ export function registerObmeExamRoutes(app: Express) {
         const nextLocks = { ...existingLocks };
         if (lockQuestion !== null && answers[String(lockQuestion)] !== undefined) nextLocks[String(lockQuestion)] = answers[String(lockQuestion)];
         const serializedAnswers = JSON.stringify(answers);
-        const [updated] = await tx.update(obmeExamAttempts).set({ answers: serializedAnswers }).where(and(eq(obmeExamAttempts.id, row.id), isNull(obmeExamAttempts.submittedAt), gt(obmeExamAttempts.deadlineAt, new Date()), lt(sql`UTC_TIMESTAMP(3)`, new Date(EXAM_CLOSES_AT))));
+        const [updated] = await tx.update(obmeExamAttempts).set({ answers: serializedAnswers }).where(and(eq(obmeExamAttempts.id, row.id), isNull(obmeExamAttempts.submittedAt), gt(obmeExamAttempts.deadlineAt, new Date()), lt(sql`UTC_TIMESTAMP(3)`, new Date(config.closesAt))));
         if (!updated.affectedRows) throw new Error("EXAM_ANSWERS_CLOSED");
         if (Object.keys(nextLocks).length > 0) {
           const lockValue = JSON.stringify(nextLocks);
@@ -344,7 +394,8 @@ export function registerObmeExamRoutes(app: Express) {
     if (!sameOrigin(req)) return fail(res, 403, "Origem da solicitação não autorizada.");
     const row = await attemptByToken(req);
     if (!row) return fail(res, 401, "Sessão de prova não encontrada.");
-    const deadline = examDeadline(row.deadlineAt);
+    const config = await loadExamConfig(); if (!config) return fail(res, 503, "Configuração da prova indisponível.");
+    const deadline = examDeadline(row.deadlineAt, config.closesAt);
     const closed = deadline.getTime() <= Date.now();
     const answers = closed ? safeAnswers(row.answers) : parseAnswers(req.body?.answers ?? safeAnswers(row.answers));
     if (!answers) return fail(res, 400, "Respostas inválidas.");

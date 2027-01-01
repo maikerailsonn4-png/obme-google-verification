@@ -1,20 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { EXAM_CLOSES_AT, EXAM_OPENS_AT, examDeadline, isExamWindow } from "../shared/obmeExamSchedule";
+import { DEFAULT_EXAM_DURATION_MINUTES, examDeadline, isExamWindow, parseExamSchedule } from "../shared/obmeExamSchedule";
 
-describe("janela oficial das provas OBME", () => {
-  it("abre em 5/12/2026 às 08:00 e rejeita o instante anterior", () => {
-    expect(isExamWindow(new Date(EXAM_OPENS_AT - 1))).toBe(false);
-    expect(isExamWindow(new Date(EXAM_OPENS_AT))).toBe(true);
+const schedule = { opensAt: Date.parse("2026-12-05T11:00:00.000Z"), closesAt: Date.parse("2026-12-07T02:59:59.000Z"), durationMinutes: 150, authorizedAdminIds: [] };
+
+describe("agenda configurável das provas OBME", () => {
+  it("valida datas finitas, close posterior e duração permitida", () => {
+    expect(parseExamSchedule({ opensAt: new Date(schedule.opensAt).toISOString(), closesAt: new Date(schedule.closesAt).toISOString(), authorizedAdminIds: [] })?.durationMinutes).toBe(DEFAULT_EXAM_DURATION_MINUTES);
+    expect(parseExamSchedule({ ...schedule, closesAt: schedule.opensAt })).toBeNull();
+    expect(parseExamSchedule({ ...schedule, opensAt: Infinity })).toBeNull();
+    expect(parseExamSchedule({ ...schedule, durationMinutes: 29 })).toBeNull();
+    expect(parseExamSchedule({ ...schedule, durationMinutes: 481 })).toBeNull();
   });
-
-  it("encerra em 6/12/2026 às 23:59:59 no horário de Brasília", () => {
-    expect(isExamWindow(new Date(EXAM_CLOSES_AT - 1))).toBe(true);
-    expect(isExamWindow(new Date(EXAM_CLOSES_AT))).toBe(false);
-    expect(isExamWindow(new Date(EXAM_CLOSES_AT + 1))).toBe(false);
+  it("abre em opensAt e encerra exatamente em closesAt", () => {
+    expect(isExamWindow(new Date(schedule.opensAt - 1), schedule)).toBe(false);
+    expect(isExamWindow(new Date(schedule.opensAt), schedule)).toBe(true);
+    expect(isExamWindow(new Date(schedule.closesAt - 1), schedule)).toBe(true);
+    expect(isExamWindow(new Date(schedule.closesAt), schedule)).toBe(false);
+    expect(isExamWindow(new Date(), null)).toBe(false);
   });
-
-  it("nunca permite que uma tentativa passe do encerramento oficial", () => {
-    expect(examDeadline(new Date(EXAM_OPENS_AT + 60_000)).getTime()).toBe(EXAM_OPENS_AT + 60_000);
-    expect(examDeadline(new Date(EXAM_CLOSES_AT + 7 * 60 * 60 * 1000)).getTime()).toBe(EXAM_CLOSES_AT);
+  it("limita prazo individual pelo encerramento", () => {
+    expect(examDeadline(new Date(schedule.opensAt + 90_000), schedule.closesAt).getTime()).toBe(schedule.opensAt + 90_000);
+    expect(examDeadline(new Date(schedule.closesAt + 7 * 60 * 60 * 1000), schedule.closesAt).getTime()).toBe(schedule.closesAt);
   });
 });

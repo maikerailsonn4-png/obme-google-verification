@@ -1,5 +1,5 @@
 import {
-  Activity, ArrowRight, BookOpen, Check, ChevronDown, CircleAlert, FileText,
+  Activity, ArrowRight, BookOpen, Check, ChevronDown, CircleAlert, Clock3, FileText,
   FolderKanban, Gauge, Layers3, LogOut, Plus, Search, Settings2, Shield,
   ShieldCheck, Upload, Users, X, ClipboardList,
 } from "lucide-react";
@@ -11,6 +11,7 @@ import ExamResultsAdmin from "@/pages/ExamResultsAdmin";
 import DocumentCenterPage from "@/pages/DocumentCenterPage";
 import ProofEditorPage from "@/pages/ProofEditorPage";
 import PortalAccountsAdmin from "@/pages/PortalAccountsAdmin";
+import ExamSettingsPanel from "@/pages/ExamSettingsPanel";
 import { DEFAULT_OBME_PRIVACY_NOTICE, OBME_PRIVACY_CHANNEL } from "../../../shared/obmePrivacy";
 
 const nav = [
@@ -22,6 +23,7 @@ const nav = [
   { label: "Categorias", href: "/admin/obme/gabaritos", icon: Layers3, roles: ["rm_vision", "admin"] },
   { label: "Inscrições", href: "/admin/ptpivation/567890/inscricao", icon: Users, roles: ["rm_vision", "admin"] },
   { label: "Resultados das provas", href: "/admin/obme/resultados", icon: ClipboardList, roles: ["rm_vision", "admin"] },
+  { label: "Datas da prova", href: "/admin/obme/prova", icon: Clock3, roles: ["rm_vision"] },
   { label: "Contas do portal", href: "/admin/obme/portal", icon: Users, roles: ["rm_vision"] },
   { label: "Usuários", href: "/admin/usuarios", icon: Users, roles: ["rm_vision"] },
   { label: "Segurança", href: "/admin/seguranca", icon: Shield, roles: ["rm_vision"] },
@@ -29,6 +31,7 @@ const nav = [
 ];
 
 function routeTitle(path: string, role: string) {
+  if (path === "/admin/obme/prova") return "Datas e acesso à prova";
   if (path === "/admin/obme/documentos/fase-de-prova") return "Elaboração de prova";
   if (path.includes("/usuarios")) return "Gerenciamento de usuários";
   if (path.includes("/configuracoes")) return "Configurações do sistema";
@@ -63,7 +66,7 @@ export default function AdminPage() {
   const title = routeTitle(path, user.role);
   return <div className="admin-shell">
     <aside className={`admin-sidebar ${menuOpen ? "open" : ""}`}>
-      <div className="admin-brand-row"><Link href="/admin" className="brand brand-compact"><span className="brand-mark"><img src="/assets/obme-logo.jpg" alt="" /></span><span className="brand-text"><strong>OBME</strong><small>Central administrativa</small></span></Link><button className="sidebar-close mobile-only" onClick={() => setMenuOpen(false)} aria-label="Fechar menu"><X size={18} /></button></div>
+      <div className="admin-brand-row"><Link href="/admin" className="brand brand-compact"><span className="brand-mark"><img src="/assets/obme-logo-2026.png" alt="" /></span><span className="brand-text"><strong>OBME</strong><small>Central administrativa</small></span></Link><button className="sidebar-close mobile-only" onClick={() => setMenuOpen(false)} aria-label="Fechar menu"><X size={18} /></button></div>
       <div className="workspace-label"><span className="workspace-dot" /> RM VISION · ADMINISTRAÇÃO</div>
       <nav className="admin-nav" aria-label="Menu administrativo">
         {nav.filter((item) => item.roles.includes(user.role) && (item.href !== "/admin/obme/documentos" && item.href !== "/admin/obme/documentos/fase-de-prova" || user.role === "rm_vision" || user.permissions.documentsAccess === true)).map(({ label, href, icon: Icon }) => <Link key={label} href={href} className={`admin-nav-link ${path === href || (href === "/admin/ptpivation/567890/inscricao" && path === "/admin/obme/inscricoes") || (href !== "/admin" && path.startsWith(href) && href !== "/admin/obme/documentos") ? "active" : ""}`} onClick={() => setMenuOpen(false)}><Icon size={17} strokeWidth={1.8} /><span>{label}</span>{label === "Publicações" && user.role === "banca" && <span className="nav-arrow"><ArrowRight size={14} /></span>}</Link>)}
@@ -72,7 +75,7 @@ export default function AdminPage() {
     </aside>
     {menuOpen && <button className="sidebar-backdrop mobile-only" aria-label="Fechar menu" onClick={() => setMenuOpen(false)} />}
     <main className="admin-main"><header className="admin-topbar"><button className="menu-toggle mobile-only" onClick={() => setMenuOpen(true)} aria-label="Abrir menu"><span /><span /><span /></button><div><span className="admin-breadcrumb">CENTRAL DE CONTROLE <span>/</span> {title.toUpperCase()}</span><h1>{title}</h1></div><div className="topbar-right"><span className="secure-indicator"><span /> Sessão segura</span><div className="topbar-initial">{user.name.slice(0, 1).toUpperCase()}</div></div></header><div className="admin-content">
-      {path.includes("/documentos") ? user.role === "rm_vision" || (user.role === "banca" && user.permissions.documentsAccess === true) ? path === "/admin/obme/documentos/fase-de-prova" ? <ProofEditorPage user={user} /> : <DocumentCenterPage user={user} /> : <div className="surface-card"><h2>Acesso não autorizado</h2><p>RM VISION precisa conceder acesso à central documental.</p></div> : path.includes("/portal") && user.role === "rm_vision" ? <PortalAccountsAdmin /> : path.includes("/usuarios") && user.role === "rm_vision" ? <UsersView /> : path.includes("/configuracoes") && user.role === "rm_vision" ? <SettingsView /> : path.includes("/seguranca") && user.role === "rm_vision" ? <SecurityView /> : path.includes("/resultados") && user.role !== "banca" ? <ExamResultsAdmin /> : (path.includes("/inscricoes") || path === "/admin/ptpivation/567890/inscricao") && user.role !== "banca" ? <RegistrationAdminView /> : path.includes("/gabaritos") ? <AnswersView user={user} /> : path.includes("/banca") || user.role === "banca" ? <AnswersView user={user} /> : <Overview user={user} />}
+      {path === "/admin/obme/prova" ? user.role === "rm_vision" ? <ExamSettingsPanel /> : <div className="surface-card"><h2>Acesso não autorizado</h2><p>Somente RM VISION pode alterar as datas da prova e os administradores autorizados.</p></div> : path.includes("/documentos") ? user.role === "rm_vision" || (user.role === "banca" && user.permissions.documentsAccess === true) ? path === "/admin/obme/documentos/fase-de-prova" ? <ProofEditorPage user={user} /> : <DocumentCenterPage user={user} /> : <div className="surface-card"><h2>Acesso não autorizado</h2><p>RM VISION precisa conceder acesso à central documental.</p></div> : path.includes("/portal") && user.role === "rm_vision" ? <PortalAccountsAdmin /> : path.includes("/usuarios") && user.role === "rm_vision" ? <UsersView /> : path.includes("/configuracoes") && user.role === "rm_vision" ? <SettingsView /> : path.includes("/seguranca") && user.role === "rm_vision" ? <SecurityView /> : path.includes("/resultados") && user.role !== "banca" ? <ExamResultsAdmin /> : (path.includes("/inscricoes") || path === "/admin/ptpivation/567890/inscricao") && user.role !== "banca" ? <RegistrationAdminView /> : path.includes("/gabaritos") ? <AnswersView user={user} /> : path.includes("/banca") || user.role === "banca" ? <AnswersView user={user} /> : <Overview user={user} />}
     </div><footer className="admin-footer"><span>© OBME — Todos os direitos reservados.</span><span>Desenvolvido por RM VISION. · Todos os direitos do site reservados à RM VISION / OBME.</span></footer></main>
   </div>;
 }

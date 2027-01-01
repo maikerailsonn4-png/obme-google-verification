@@ -3,8 +3,10 @@ import { Link } from "wouter";
 import { ArrowDown, ArrowRight, BookOpen, Brain, Lightbulb, Menu, Target, X } from "lucide-react";
 import { OBME_TERMS_VERSION_LABEL } from "../../../shared/obmePrivacy";
 import { BRAZIL_STATES } from "../../../shared/brazilStates";
+import { getCountdownParts } from "../../../shared/registrationCountdown";
+import { REGISTRATION_OPENS_AT } from "../../../shared/obmeRegistrationSchedule";
 
-const LOGO = "/assets/obme-logo.jpg";
+const LOGO = "/assets/obme-logo-2026.png";
 
 type EnrollmentOptions = { enabled: boolean; windowState?: "scheduled" | "open" | "closed"; opensAt?: number; closesAt?: number; editionSlug?: string; privacyNotice: string; schoolLevels: string[]; formToken: string };
 type RegistrationResult = { protocol: string; receivedAt: string; status: string };
@@ -27,6 +29,39 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
     throw new Error(body?.message || body?.error || `A solicitação falhou (${response.status}).`);
   }
   return result as T;
+}
+
+function RegistrationCountdown({ opensAt = REGISTRATION_OPENS_AT, windowState, variant }: { opensAt?: number; windowState?: EnrollmentOptions["windowState"]; variant: "home" | "registration" }) {
+  const [now, setNow] = useState(() => Date.now());
+  const started = now >= opensAt;
+  useEffect(() => {
+    if (started) return;
+    const interval = window.setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= opensAt) window.clearInterval(interval);
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [opensAt, started]);
+
+  const countdown = getCountdownParts(now, opensAt);
+  const openingDate = new Date(opensAt);
+  const dateLabel = openingDate.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" });
+  const timeLabel = openingDate.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+  const values = [
+    { label: "Dias", value: countdown.days },
+    { label: "Horas", value: countdown.hours },
+    { label: "Minutos", value: countdown.minutes },
+    { label: "Segundos", value: countdown.seconds },
+  ];
+
+  return <section className={`registration-countdown registration-countdown--${variant}`} aria-labelledby={`registration-countdown-title-${variant}`}>
+    <h2 className="registration-countdown__title" id={`registration-countdown-title-${variant}`}>{started ? "Abertura das inscrições" : "Contagem regressiva para as inscrições"}</h2>
+    {!started && <div className="registration-countdown__grid" role="timer" aria-live="off" aria-label={`${countdown.days} dias, ${countdown.hours} horas, ${countdown.minutes} minutos e ${countdown.seconds} segundos`}>
+      {values.map(({ label, value }) => <div className="registration-countdown__unit" key={label}><strong className="registration-countdown__value">{String(value).padStart(2, "0")}</strong><span className="registration-countdown__label">{label}</span></div>)}
+    </div>}
+    <p className="registration-countdown__copy">{started ? windowState === "closed" ? "O período de inscrições da 2ª edição foi encerrado." : "O horário programado chegou. Consulte a disponibilidade no formulário." : <>Abertura em <time dateTime={openingDate.toISOString()}>{dateLabel} às {timeLabel}</time>, horário de Brasília.</>}</p>
+  </section>;
 }
 
 const features = [
@@ -63,7 +98,7 @@ export function HomeInstitutional() {
       <section className="enroll-hero" id="inicio" aria-labelledby="enroll-hero-title"><div className="enroll-hero-copy"><p className="enroll-eyebrow">OLIMPÍADA BRASILEIRA DE MATEMÁTICA E EXATAS</p><h1 id="enroll-hero-title">O CONHECIMENTO TRANSFORMA O FUTURO.</h1><p className="enroll-hero-subtitle">Participe da OBME — Olimpíada Brasileira de Matemática e Exatas.</p><p>Uma oportunidade para estudantes desenvolverem seus conhecimentos, colocarem suas habilidades à prova e vivenciarem uma experiência acadêmica desafiadora.</p><div className="enroll-hero-actions"><Link className="enroll-button enroll-button-light" href="/inscricao">INSCREVA-SE AGORA <ArrowRight size={16} aria-hidden="true" /></Link><a className="enroll-button enroll-button-ghost" href="#sobre">CONHEÇA A OLIMPÍADA <ArrowDown size={16} aria-hidden="true" /></a></div></div><div className="enroll-hero-image"><img src={LOGO} alt="Logo da Olimpíada Brasileira de Matemática e Exatas" /></div></section>
       <section className="enroll-section enroll-about" id="sobre" aria-labelledby="enroll-about-title"><p className="enroll-eyebrow">SOBRE A OLIMPÍADA</p><h2 id="enroll-about-title">O QUE É A OBME?</h2><div className="enroll-about-copy"><p>A Olimpíada Brasileira de Matemática e Exatas (OBME) é uma iniciativa voltada à valorização do conhecimento, do raciocínio lógico e do desenvolvimento acadêmico dos estudantes.</p><p>Por meio de uma experiência de competição educacional, a OBME busca incentivar o aprendizado, despertar o interesse pelas ciências exatas e proporcionar aos participantes a oportunidade de demonstrar seus conhecimentos.</p></div><div className="enroll-feature-grid">{features.map(({ icon: Icon, title, body }) => <article className="enroll-feature-card" key={title}><Icon size={25} aria-hidden="true" /><h3>{title}</h3><p>{body}</p></article>)}</div></section>
       <section className="enroll-section enroll-steps" id="como-funciona" aria-labelledby="enroll-steps-title"><div><p className="enroll-eyebrow">COMO PARTICIPAR</p><h2 id="enroll-steps-title">Quatro passos para participar.</h2></div><ol>{["Acesse a plataforma.", "Preencha seus dados de inscrição.", "Confira suas informações e envie seu cadastro.", "Acompanhe as informações da Olimpíada pelos canais oficiais."].map((text, index) => <li key={text}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><p><strong>{String(index + 1).padStart(2, "0")} —</strong> {text}</p></li>)}</ol><Link className="enroll-button" href="/inscricao">QUERO PARTICIPAR <ArrowRight size={17} aria-hidden="true" /></Link></section>
-      <section className="enroll-signup" id="inscricoes"><p className="enroll-eyebrow">INSCRIÇÕES</p><h2>Participe da OBME.</h2><Link className="enroll-button enroll-button-light" href="/inscricao">INSCREVA-SE AGORA <ArrowRight size={17} aria-hidden="true" /></Link></section>
+      <section className="enroll-signup" id="inscricoes"><p className="enroll-eyebrow">INSCRIÇÕES</p><h2>Participe da OBME.</h2><RegistrationCountdown variant="home" /><Link className="enroll-button enroll-button-light" href="/inscricao">INSCREVA-SE AGORA <ArrowRight size={17} aria-hidden="true" /></Link></section>
     </main><div id="contato"><EnrollFooter /></div>
   </div>;
 }
@@ -160,8 +195,9 @@ export function RegistrationPage() {
   }
 
   return <div className="enroll-page enroll-registration"><header className="enroll-header enroll-registration-header"><EnrollBrand /><Link className="enroll-answer-link" href="/">Voltar ao início</Link></header><main className="enroll-form-layout"><div className="enroll-form-intro"><p className="enroll-eyebrow">OBME · INSCRIÇÕES</p><h1>Inscrição na Olimpíada</h1><p>Inscrições da 2ª edição · de 20/12/2026 a 01/02/2027.</p></div>
+    <RegistrationCountdown opensAt={options?.opensAt ?? REGISTRATION_OPENS_AT} windowState={options?.windowState} variant="registration" />
     {loadingOptions ? <p className="enroll-state" role="status" aria-live="polite">Carregando opções de inscrição…</p> : optionsError ? <div className="enroll-alert" role="alert"><strong>Não foi possível carregar as opções de inscrição.</strong><p>{optionsError}</p></div> : success ? <section className="enroll-success" role="status" aria-live="polite"><h2>INSCRIÇÃO RECEBIDA!</h2><p>Sua inscrição na OBME foi registrada com sucesso.</p><p>Guarde seu protocolo para futuras consultas.</p><dl><dt>Participante</dt><dd>{success.fullName}</dd><dt>Protocolo</dt><dd>{success.protocol}</dd><dt>Data da inscrição</dt><dd>{new Date(success.receivedAt).toLocaleString("pt-BR")}</dd><dt>Status</dt><dd>{success.status === "received" ? "Recebida" : success.status}</dd></dl></section> : <>
-      {options && !options.enabled && <p className="enroll-state" role="status">{options.windowState === "scheduled" ? "As inscrições da 2ª edição abrem em 20/12/2026 às 12h, horário de Brasília." : options.windowState === "closed" ? "O período de inscrições da 2ª edição foi encerrado." : "As inscrições não estão disponíveis no momento."}</p>}
+      {options && !options.enabled && options.windowState !== "scheduled" && <p className="enroll-state" role="status">{options.windowState === "closed" ? "O período de inscrições da 2ª edição foi encerrado." : "As inscrições não estão disponíveis no momento."}</p>}
       {error && <div className="enroll-alert" role="alert">{error}</div>}
       <form className="enroll-form" onSubmit={submit} aria-label="Formulário de inscrição">
         <fieldset disabled={!options?.enabled || submitting}><legend>Dados do participante</legend>
