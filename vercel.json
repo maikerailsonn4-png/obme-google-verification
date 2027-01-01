@@ -9,6 +9,14 @@
     {
       "source": "/admin/obme/documentos/fase-de-prova",
       "destination": "/admin/obme/documentos"
+    },
+    {
+      "source": "/admin/obme/prova",
+      "destination": "/admin"
+    },
+    {
+      "source": "/admin/obme/portal",
+      "destination": "/admin"
     }
   ]
 }
