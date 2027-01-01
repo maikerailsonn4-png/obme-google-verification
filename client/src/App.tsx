@@ -60,9 +60,16 @@ function SyncRouteMetadata() {
 }
 
 function Router({ initialPath }: { initialPath?: string }) {
+  return <WouterRouter ssrPath={initialPath}><RouteContent /></WouterRouter>;
+}
+
+function RouteContent() {
+  const [pathname] = useLocation();
+  const isAdminPath = pathname.toLowerCase() === "/admin" || pathname.toLowerCase().startsWith("/admin/");
   return (
-    <WouterRouter ssrPath={initialPath}>
+    <>
     <SyncRouteMetadata />
+    {isAdminPath ? <AdminPage /> :
     <Switch>
       <Route path="/" component={HomeInstitutional} />
       <Route path="/inscricao" component={RegistrationPage} />
@@ -93,8 +100,8 @@ function Router({ initialPath }: { initialPath?: string }) {
       <Route path="/admin/seguranca" component={AdminPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
-    </Switch>
-    </WouterRouter>
+    </Switch>}
+    </>
   );
 }
 

@@ -22,8 +22,15 @@ export function createApp() {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
   });
 
-  app.use("/api/obme/admin", (_req, res, next) => {
-    if (isAdminPanelLocked()) return res.status(404).end();
+  app.use((req, res, next) => {
+    if (!isAdminPanelLocked()) return next();
+    const path = req.path.toLowerCase();
+    const adminPath = path === "/api/obme/admin" || path.startsWith("/api/obme/admin/")
+      || path === "/api/obme/document-central" || path.startsWith("/api/obme/document-central/")
+      || path === "/api/obme/categories"
+      || path === "/api/obme/answers"
+      || (/^\/api\/obme\/(answers|categories)\//.test(path) && req.method !== "GET");
+    if (adminPath) return res.status(404).end();
     next();
   });
 
