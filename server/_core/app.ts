@@ -8,6 +8,7 @@ import { publicPlatformScript } from "./publicConfig";
 import { registerObmeExamRoutes } from "./obmeExamApi";
 import { registerObmeDocumentRoutes } from "./obmeDocumentsApi";
 import { registerObmePortalRoutes } from "./obmePortalApi";
+import { isAdminPanelLocked } from "../../shared/obmeAdminAccess";
 
 /** Build the shared HTTP application without binding a port. */
 export function createApp() {
@@ -19,6 +20,11 @@ export function createApp() {
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
+  });
+
+  app.use("/api/obme/admin", (_req, res, next) => {
+    if (isAdminPanelLocked()) return res.status(404).end();
+    next();
   });
 
   registerOAuthRoutes(app);

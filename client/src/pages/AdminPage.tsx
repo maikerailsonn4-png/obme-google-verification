@@ -13,6 +13,7 @@ import ProofEditorPage from "@/pages/ProofEditorPage";
 import PortalAccountsAdmin from "@/pages/PortalAccountsAdmin";
 import ExamSettingsPanel from "@/pages/ExamSettingsPanel";
 import { DEFAULT_OBME_PRIVACY_NOTICE, OBME_PRIVACY_CHANNEL } from "../../../shared/obmePrivacy";
+import { ADMIN_PANEL_LOCK_UNTIL, isAdminPanelLocked } from "../../../shared/obmeAdminAccess";
 
 const nav = [
   { label: "Visão geral", href: "/admin", icon: Gauge, roles: ["rm_vision", "admin"] },
@@ -47,17 +48,25 @@ function routeTitle(path: string, role: string) {
 
 export default function AdminPage() {
   const [path, setLocation] = useLocation();
+  const [panelLocked, setPanelLocked] = useState(() => isAdminPanelLocked());
   const [user, setUser] = useState<ObmeUser | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
+    if (panelLocked) return;
     api<{ user: ObmeUser | null }>("/api/obme/me").then((result) => {
       if (!result.user) { setLocation("/login"); return; }
       setUser(result.user);
       if (result.user.role === "participant") setLocation("/obme/plataforma/portal/");
     }).catch((error: Error) => { setErr(error.message); }).finally(() => setLoaded(true));
-  }, [setLocation]);
+  }, [setLocation, panelLocked]);
+  useEffect(() => {
+    if (!panelLocked) return;
+    const timer = window.setTimeout(() => setPanelLocked(false), Math.max(0, ADMIN_PANEL_LOCK_UNTIL - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [panelLocked]);
+  if (panelLocked) return null;
   const logout = async () => { try { await postJson("/api/obme/logout", {}); } finally { setLocation("/login"); } };
   if (!loaded) return <div className="app-loading"><span className="loader-mark">Σ</span><span>Preparando a central de controle</span></div>;
   if (!user) return <div className="app-loading"><span>{err || "Redirecionando para autenticação…"}</span><Link href="/login">Ir para o login</Link></div>;
